@@ -71,7 +71,10 @@ data class RegistroAcesso(
     val entrada: Long,
     /** Nula enquanto o veículo está dentro do câmpus. */
     val saida: Long? = null,
-    val porteiro: String
+    /** Porteiro que registrou a entrada. */
+    val porteiro: String,
+    /** Porteiro que registrou a saída. Nulo enquanto o veículo está dentro do câmpus. */
+    val porteiroSaida: String? = null
 )
 
 /** Quem entra no aplicativo. O perfil decide o que ele vê: porteiro, administrador ou servidor. */

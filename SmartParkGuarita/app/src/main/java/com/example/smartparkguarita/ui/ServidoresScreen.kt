@@ -24,7 +24,7 @@ import com.example.smartparkguarita.viewmodel.AdminViewModel
 import com.example.smartparkguarita.viewmodel.AppViewModelProvider
 import com.example.smartparkguarita.viewmodel.Aviso
 
-/** US05: cadastrar, editar e excluir servidores. */
+/** US05: cadastrar, editar, excluir servidores e efetivar o cadastro temporário feito pelo porteiro. */
 @Composable
 fun ServidoresScreen(
     aoVoltar: () -> Unit,
@@ -61,6 +61,9 @@ fun ServidoresScreen(
                         if (servidor.temporario) "Cadastro temporário feito pelo porteiro" else null
                     ),
                     acoes = {
+                        if (servidor.temporario) {
+                            TextButton(onClick = { viewModel.efetivarServidor(servidor) }) { Text("Efetivar") }
+                        }
                         TextButton(onClick = { viewModel.limparAviso(); edicao = servidor }) { Text("Editar") }
                         TextButton(onClick = { exclusao = servidor }) { Text("Excluir") }
                     }

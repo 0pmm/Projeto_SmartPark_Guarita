@@ -151,13 +151,22 @@ class AceitacaoTest {
     @Test
     fun us03_n01_saidaDeVeiculoPresente() = runBlocking {
         repo.registrarEntrada("ABC1D23", "Porteiro Exemplo", agora)
-        sucesso(repo.registrarSaida("ABC1D23", agora + 3_600_000))
+        sucesso(repo.registrarSaida("ABC1D23", "Porteiro Exemplo", agora + 3_600_000))
         assertTrue(repo.presentes().first().isEmpty())
     }
 
     @Test
     fun us03_n02_saidaSemEntradaEBarrada() = runBlocking {
-        erro(repo.registrarSaida("ABC1D23", agora))
+        erro(repo.registrarSaida("ABC1D23", "Porteiro Exemplo", agora))
+    }
+
+    @Test
+    fun us03_n03_saidaGuardaOPorteiroQueRegistrou() = runBlocking {
+        repo.registrarEntrada("ABC1D23", "Porteiro da Manhã", agora)
+        sucesso(repo.registrarSaida("ABC1D23", "Porteiro da Tarde", agora + 3_600_000))
+        val registro = db.registroAcessoDao().todos().first().single()
+        assertEquals("Porteiro da Manhã", registro.porteiro)
+        assertEquals("Porteiro da Tarde", registro.porteiroSaida)
     }
 
     // ---------------------------------------------------------------- US04
@@ -166,7 +175,7 @@ class AceitacaoTest {
     fun us04_n01_listaSoTemQuemAindaNaoSaiu() = runBlocking {
         repo.registrarEntrada("ABC1D23", "P", agora)
         repo.registrarEntrada("XYZ9K88", "P", agora + 1000)
-        repo.registrarSaida("ABC1D23", agora + 2000)
+        repo.registrarSaida("ABC1D23", "P", agora + 2000)
         val placas = repo.presentes().first().map { it.placa }
         assertEquals(listOf("XYZ9K88"), placas)
     }
@@ -310,7 +319,7 @@ class AceitacaoTest {
         repo.registrarEntrada("ABC1D23", "P", agora)
         repo.registrarEntrada("XYZ9K88", "P", agora + 1000)
         repo.registrarEntrada("MTO1A23", "P", agora + 2000)
-        repo.registrarSaida("XYZ9K88", agora + 3000)
+        repo.registrarSaida("XYZ9K88", "P", agora + 3000)
         assertEquals(2, repo.ocupacaoAtual().first())
     }
 
@@ -464,6 +473,15 @@ class AceitacaoTest {
         assertTrue(repo.consultarPlaca("NEW1A11", agora + umDia) is ResultadoConsulta.NaoAutorizado)
     }
 
+    @Test
+    fun us15_n05_administradorEfetivaOCadastroTemporario() = runBlocking {
+        repo.liberarServidor("NEW1A11", "Carlos Visitante", "9090", TipoVeiculo.CARRO, "Palio", "Cinza", "Reunião", "P", agora)
+        val temporario = repo.servidores().first().first { it.matricula == "9090" }
+        sucesso(repo.efetivarServidor(temporario))
+        assertFalse(repo.servidores().first().first { it.matricula == "9090" }.temporario)
+        erro(repo.efetivarServidor(professor()))
+    }
+
     // ---------------------------------------------------------------- US16
 
     @Test
@@ -508,5 +526,16 @@ class AceitacaoTest {
 
         assertEquals(listOf("NEW1A11"), db.registroAcessoDao().todos().first().map { it.placa })
         assertEquals(listOf("NEW1A11"), repo.ocorrencias().first().map { it.placa })
+    }
+
+    @Test
+    fun us18_n03_apagaTrocasTemporariasComMaisDeDoisAnos() = runBlocking {
+        val tresAnosAtras = agora - 3 * 365 * umDia
+        repo.registrarTrocaDoDia(professor().id, "OLD1A11", TipoVeiculo.CARRO, "Uno", "Branco", "Antiga", tresAnosAtras)
+        registrarTroca("NEW1A11")
+
+        repo.apagarHistoricoAntigo(agora)
+
+        assertEquals(listOf("NEW1A11"), repo.trocas().first().map { it.placa })
     }
 }

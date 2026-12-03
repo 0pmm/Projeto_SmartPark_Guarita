@@ -22,7 +22,7 @@ import com.example.smartparkguarita.data.entity.Veiculo
         Servidor::class, Veiculo::class, TrocaTemporaria::class,
         RegistroAcesso::class, Usuario::class, Ocorrencia::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

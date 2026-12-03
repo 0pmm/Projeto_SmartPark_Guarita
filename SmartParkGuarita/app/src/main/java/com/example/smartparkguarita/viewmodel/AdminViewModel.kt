@@ -59,6 +59,10 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
             )
         }
 
+    fun efetivarServidor(servidor: Servidor) = executar {
+        repositorio.efetivarServidor(servidor)
+    }
+
     fun excluirServidor(servidor: Servidor) = executar {
         repositorio.excluirServidor(servidor)
         ResultadoOperacao.Sucesso("Servidor excluído")

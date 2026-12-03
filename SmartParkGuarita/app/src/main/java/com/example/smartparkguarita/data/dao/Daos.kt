@@ -73,6 +73,9 @@ interface TrocaTemporariaDao {
             "ORDER BY fim DESC LIMIT 1"
     )
     suspend fun validaPara(placa: String, agora: Long): TrocaTemporaria?
+
+    @Query("DELETE FROM troca_temporaria WHERE fim < :limite")
+    suspend fun excluirAnterioresA(limite: Long)
 }
 
 @Dao

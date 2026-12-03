@@ -101,12 +101,16 @@ class SmartParkRepository(private val db: AppDatabase) {
         return ResultadoOperacao.Sucesso("Entrada registrada: $placa")
     }
 
-    suspend fun registrarSaida(textoPlaca: String, agora: Long = System.currentTimeMillis()): ResultadoOperacao {
+    suspend fun registrarSaida(
+        textoPlaca: String,
+        porteiro: String,
+        agora: Long = System.currentTimeMillis()
+    ): ResultadoOperacao {
         if (!Placa.valida(textoPlaca)) return ResultadoOperacao.Erro("Placa inválida")
         val placa = Placa.normalizar(textoPlaca)
         val aberto = registroDao.buscarAberto(placa)
             ?: return ResultadoOperacao.Erro("Não há entrada registrada para $placa")
-        registroDao.atualizar(aberto.copy(saida = agora))
+        registroDao.atualizar(aberto.copy(saida = agora, porteiroSaida = porteiro))
         return ResultadoOperacao.Sucesso("Saída registrada: $placa")
     }
 
@@ -157,6 +161,13 @@ class SmartParkRepository(private val db: AppDatabase) {
         } catch (e: SQLiteConstraintException) {
             ResultadoOperacao.Erro("Já existe um servidor com essa matrícula")
         }
+    }
+
+    /** O administrador confirma o cadastro temporário feito pelo porteiro, que passa a ser definitivo. */
+    suspend fun efetivarServidor(servidor: Servidor): ResultadoOperacao {
+        if (!servidor.temporario) return ResultadoOperacao.Erro("O cadastro de ${servidor.nome} já é definitivo")
+        servidorDao.atualizar(servidor.copy(temporario = false))
+        return ResultadoOperacao.Sucesso("Cadastro de ${servidor.nome} efetivado")
     }
 
     suspend fun excluirServidor(servidor: Servidor) = servidorDao.excluir(servidor)
@@ -231,11 +242,15 @@ class SmartParkRepository(private val db: AppDatabase) {
         return ResultadoOperacao.Sucesso("Usuário excluído")
     }
 
-    /** O histórico de entradas, saídas e ocorrências é guardado por 2 anos (resposta do professor). */
+    /**
+     * O histórico de entradas, saídas e ocorrências é guardado por 2 anos (resposta do professor).
+     * As trocas temporárias também guardam dados pessoais (placa e motivo) e seguem o mesmo prazo (LGPD).
+     */
     suspend fun apagarHistoricoAntigo(agora: Long = System.currentTimeMillis()) {
         val limite = Validade.limiteDoHistorico(agora)
         registroDao.excluirAnterioresA(limite)
         ocorrenciaDao.excluirAnterioresA(limite)
+        trocaDao.excluirAnterioresA(limite)
     }
 
     private fun validarVeiculoDaTroca(placa: String, modelo: String, cor: String, motivo: String): String? = when {

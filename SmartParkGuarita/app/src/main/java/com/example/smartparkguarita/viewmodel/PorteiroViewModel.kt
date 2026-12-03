@@ -73,7 +73,7 @@ class PorteiroViewModel(
 
     fun registrarSaida() {
         viewModelScope.launch {
-            aplicar(repositorio.registrarSaida(_estado.value.placa))
+            aplicar(repositorio.registrarSaida(_estado.value.placa, nomePorteiro))
         }
     }
 

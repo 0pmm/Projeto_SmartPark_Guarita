@@ -87,7 +87,7 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 - O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente). A equipe estendeu o login a todos os perfis.
 - A troca temporária vale só para o dia e soma-se ao veículo cadastrado (exigência do cliente).
 - Motos entram no controle, e os dados cadastrados são os mínimos necessários (exigência do cliente).
-- O histórico de entradas e saídas é guardado por 2 anos (exigência do cliente).
+- O histórico de entradas, saídas, ocorrências e trocas temporárias é guardado por 2 anos (exigência do cliente).
 - Prazos fixos: Etapas 1 e 2 em 20/11, Etapa 3 em 27/11 e apresentação em 04/12/2026.
 - Equipe pequena, com dedicação parcial e sem orçamento: apenas ferramentas gratuitas.
 - Respeito à LGPD: coletar só o necessário, restringir o acesso por perfil e guardar o histórico apenas pelo tempo definido pelo cliente.

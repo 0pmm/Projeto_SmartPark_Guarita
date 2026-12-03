@@ -102,6 +102,7 @@ erDiagram
         long entrada
         long saida
         string porteiro
+        string porteiroSaida
     }
     USUARIO {
         long id PK
@@ -123,10 +124,10 @@ erDiagram
 
 | Entidade | Observações |
 |---|---|
-| Servidor | A matrícula é única. `temporario` marca o cadastro feito pelo porteiro. Excluir um servidor exclui seus veículos e suas trocas (cascata) |
+| Servidor | A matrícula é única. `temporario` marca o cadastro feito pelo porteiro, até o administrador efetivá-lo. Excluir um servidor exclui seus veículos e suas trocas (cascata) |
 | Veículo | A placa é única. `tipo` é CARRO ou MOTO |
 | TrocaTemporaria | Autorização do dia, sem status de aprovação. `inicio` e `fim` são instantes em milissegundos, e `fim` é sempre 23h59 do mesmo dia |
-| RegistroAcesso | Guarda a placa, não o veículo, para registrar também os que entram por troca. `saida` é nula enquanto o veículo está dentro |
+| RegistroAcesso | Guarda a placa, não o veículo, para registrar também os que entram por troca. `saida` e `porteiroSaida` são nulas enquanto o veículo está dentro. `porteiro` é quem registrou a entrada e `porteiroSaida`, quem registrou a saída |
 | Usuario | Quem entra no app. `perfil` é PORTEIRO, ADMINISTRADOR ou SERVIDOR, e só o servidor tem `servidorId`. A senha nunca é guardada: só o hash SHA-256 com um sal aleatório |
 | Ocorrencia | Registro do veículo não autorizado que não era de servidor |
 
@@ -153,7 +154,7 @@ O banco está na versão 3. Como o app ainda não está em produção, ao mudar 
 
 **Troca temporária** (`registrarTrocaDoDia`): usada pelo administrador e pelo servidor. Vale direto, de agora até 23h59.
 
-**Histórico** (`apagarHistoricoAntigo`): ao abrir o app, apaga entradas, saídas e ocorrências com mais de 2 anos.
+**Histórico** (`apagarHistoricoAntigo`): ao abrir o app, apaga entradas, saídas, ocorrências e trocas temporárias com mais de 2 anos.
 
 **Ocupação e movimento por turno:** contagem de registros com `saida` nula, e entradas e saídas agrupadas pelo turno da hora do registro. Os horários dos turnos (manhã 6h a 12h, tarde 12h a 18h, noite 18h a 6h) são uma suposição da equipe.
 
@@ -174,4 +175,4 @@ Na primeira execução o app cria dados fictícios: dois servidores, três veíc
 
 ## 7. Testes
 
-Testes unitários em `app/src/test`: validação de placa, validade das trocas e do histórico, senha com hash e turnos (15 testes), além dos testes de aceitação (60 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.
+Testes unitários em `app/src/test`: validação de placa, validade das trocas e do histórico, senha com hash e turnos (15 testes), além dos testes de aceitação (63 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.

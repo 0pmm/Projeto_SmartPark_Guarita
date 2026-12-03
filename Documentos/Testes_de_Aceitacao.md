@@ -9,7 +9,7 @@ Relatório da execução dos testes automáticos de aceitação das histórias d
 | Item | Valor |
 |---|---|
 | Data da execução | 03/12/2026 |
-| Testes de aceitação (regras das histórias) | 60 de 60 passaram |
+| Testes de aceitação (regras das histórias) | 63 de 63 passaram |
 | Testes unitários (placa, validade, senha e turnos) | 15 de 15 passaram |
 | Testes de tela no tablet (Android 10) | 20 de 20 passos do roteiro passaram, e 15 testes exploratórios sem falhas |
 | Ambiente | Computador, com Robolectric (Android 15 simulado), banco Room em memória e os dados fictícios de exemplo |
@@ -53,6 +53,7 @@ Cada linha é um caso das tabelas de `Historias_de_Usuario.md`. O número do cas
 |---|---|---|
 | us03_n01 | Saída de veículo presente é registrada | Passou |
 | us03_n02 | Saída sem entrada é barrada | Passou |
+| us03_n03 | A saída guarda o porteiro que a registrou | Passou |
 
 ### US04 - Ver veículos presentes
 
@@ -151,6 +152,7 @@ Cada linha é um caso das tabelas de `Historias_de_Usuario.md`. O número do cas
 | us15_n02 | Matrícula existente reaproveita o servidor | Passou |
 | us15_n03 | Campo obrigatório vazio não registra nada | Passou |
 | us15_n04 | A autorização vale só hoje | Passou |
+| us15_n05 | O administrador efetiva o cadastro temporário | Passou |
 
 ### US16 - Acionar o superior
 
@@ -171,6 +173,7 @@ Cada linha é um caso das tabelas de `Historias_de_Usuario.md`. O número do cas
 | Caso | O que foi verificado | Resultado |
 |---|---|---|
 | us18_n02 | Registros e ocorrências com mais de 2 anos são apagados | Passou |
+| us18_n03 | Trocas temporárias com mais de 2 anos são apagadas | Passou |
 
 ## 2. Testes unitários
 

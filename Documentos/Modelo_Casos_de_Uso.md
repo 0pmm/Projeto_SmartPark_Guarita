@@ -168,8 +168,8 @@ O administrador escolhe o servidor e informa os mesmos dados do UC09. O resultad
 | RN3 | A troca soma-se ao veículo cadastrado, não o substitui |
 | RN4 | A troca temporária vale direto, sem aprovação |
 | RN5 | Só é possível registrar entrada de veículo autorizado e que não esteja dentro |
-| RN6 | Só é possível registrar saída de veículo com entrada em aberto |
+| RN6 | Só é possível registrar saída de veículo com entrada em aberto. A entrada e a saída guardam, cada uma, o porteiro que a registrou |
 | RN7 | A placa é única entre os veículos cadastrados, e a matrícula é única entre os servidores |
 | RN8 | Todos entram com login e senha; o perfil da conta decide o que o aplicativo abre |
-| RN9 | Placa não autorizada de servidor: cadastro temporário e liberação pelo porteiro. De outra pessoa: ocorrência e superior acionado |
-| RN10 | Entradas, saídas e ocorrências com mais de 2 anos são apagadas |
+| RN9 | Placa não autorizada de servidor: cadastro temporário e liberação pelo porteiro. De outra pessoa: ocorrência e superior acionado. O administrador pode efetivar o cadastro temporário depois |
+| RN10 | Entradas, saídas, ocorrências e trocas temporárias com mais de 2 anos são apagadas |

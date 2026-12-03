@@ -4,7 +4,7 @@
 
 Versão em texto do Checklist de Verificação de Projeto do SpinOff, para a equipe acompanhar. O modelo oficial é uma planilha (`Template - Checklist Verificacao de Projeto.xltx`, no site do SpinOff) com o Indicador de Aderência ao Processo (IAP). O ideal é um IAP entre 70% e 100%.
 
-Os itens marcados têm evidência no repositório. Os desmarcados ainda não foram verificados ou dependem de algo que a equipe ainda não tem: aprovação do cliente, estimativas em horas, e-mails da equipe, instruções do `.apk` e manual do usuário.
+Os itens marcados têm evidência no repositório. Os desmarcados ainda não foram verificados ou dependem de algo que a equipe ainda não tem: aprovação do cliente, estimativas em horas, e-mails da equipe e manual do usuário. As reuniões de revisão passam a contar quando as atas de revisão (Sprint 2 e final) forem preenchidas.
 
 | Campo | Valor |
 |---|---|
@@ -52,7 +52,7 @@ Os itens marcados têm evidência no repositório. Os desmarcados ainda não for
 - [x] Existe um roteiro de testes com casos de teste para cada caso de uso ou história de usuário?
 - [x] Os dados de entrada e os resultados esperados estão definidos?
 - [x] Existem evidências de execução dos testes (prints)?
-- [ ] O guia de implantação ou instruções de instalação do `.apk` foram criados?
+- [x] O guia de implantação ou instruções de instalação do `.apk` foram criados? (README, seção "Como instalar o `.apk`")
 - [ ] O manual do usuário (ou ajuda no app) foi feito, se exigido pelo cliente?
 
 ## Gerenciamento de configuração e mudanças
@@ -70,8 +70,8 @@ Os itens marcados têm evidência no repositório. Os desmarcados ainda não for
 | Iniciação | 9 | 14 | 64% |
 | Elaboração | 3 | 6 | 50% |
 | Construção | 4 | 7 | 57% |
-| Transição | 3 | 5 | 60% |
+| Transição | 4 | 5 | 80% |
 | Configuração | 4 | 5 | 80% |
-| **Total** | **23** | **37** | **62%** |
+| **Total** | **24** | **37** | **65%** |
 
 Aderência (IAP) = itens marcados dividido pelo total.

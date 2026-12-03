@@ -44,7 +44,9 @@ Tudo está em [`Documentos/`](Documentos/), organizado por artefato do SpinOff.
 | Visão | [Visao.md](Documentos/Visao.md) |
 | Necessidades do Cliente | [Necessidades_do_Cliente.md](Documentos/Necessidades_do_Cliente.md) |
 | Perguntas da entrevista | [Entrevista_Perguntas.md](Documentos/Entrevista_Perguntas.md) |
-| Ata de Reunião | [Ata_Reuniao_Entrevista.md](Documentos/Ata_Reuniao_Entrevista.md) |
+| Ata de Reunião (entrevista) | [Ata_Reuniao_Entrevista.md](Documentos/Ata_Reuniao_Entrevista.md) |
+| Ata da revisão do Sprint 2 | [Ata_Revisao_Sprint2.md](Documentos/Ata_Revisao_Sprint2.md) |
+| Ata da revisão final | [Ata_Revisao_Final.md](Documentos/Ata_Revisao_Final.md) |
 | Histórias de Usuário | [Historias_de_Usuario.md](Documentos/Historias_de_Usuario.md) |
 | Backlog do Produto | [Backlog_do_Produto.md](Documentos/Backlog_do_Produto.md) e `Backlog_do_Produto.xlsx` |
 | Backlog do Sprint e Quadro de Tarefas | [Quadro_de_Tarefas.md](Documentos/Quadro_de_Tarefas.md) e `Backlog_Sprint_e_Quadro.xlsx` |
@@ -72,7 +74,7 @@ O aplicativo Android está em [`SmartParkGuarita/`](SmartParkGuarita/), organiza
 - `viewmodel/`: ViewModels de cada perfil e do painel.
 - `ui/`: telas em Jetpack Compose, tema e navegação.
 
-Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Os 60 testes de aceitação e os 15 unitários passam; o relatório está em [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md). Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
+Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Os 63 testes de aceitação e os 15 unitários passam; o relatório está em [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md). Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
 
 ## Como rodar
 
@@ -83,3 +85,19 @@ Os três perfis e o painel estão implementados e já seguem as respostas do pro
 5. Placa não autorizada: como `porteiro`, consulte `AAA0000` e use "É servidor: cadastrar e liberar" ou "Não é servidor: acionar o superior". A ocorrência aparece quando você entra como `admin`, em Ocorrências.
 
 Testes unitários: `./gradlew :app:testDebugUnitTest` dentro da pasta `SmartParkGuarita/`.
+
+## Como instalar o `.apk`
+
+**Gerar o `.apk`:** no Android Studio, menu *Build > Build App Bundle(s) / APK(s) > Build APK(s)*, ou, no terminal, `./gradlew :app:assembleDebug` dentro da pasta `SmartParkGuarita/`. O arquivo fica em `SmartParkGuarita/app/build/outputs/apk/debug/app-debug.apk`.
+
+**Instalar no tablet ou celular (Android 8.0 ou superior):**
+
+1. Copie o `app-debug.apk` para o aparelho (cabo USB, Google Drive ou e-mail).
+2. Abra o arquivo no aparelho. Se o Android pedir, permita "Instalar apps desconhecidos" para o app usado para abrir o arquivo (Arquivos, Drive ou o navegador).
+3. Toque em Instalar e depois em Abrir.
+
+Outra opção, com a depuração USB ligada: `adb install -r app-debug.apk`.
+
+**Instalar no emulador:** arraste o `app-debug.apk` para a janela do emulador.
+
+**Primeiro acesso:** use as contas de exemplo da seção "Como rodar" (`admin`/`admin`, `porteiro`/`1234`, `professor`/`1234`). Todos os dados ficam só no aparelho. Ao instalar uma versão com o banco alterado por cima de outra, o banco de teste é recriado com os dados fictícios.

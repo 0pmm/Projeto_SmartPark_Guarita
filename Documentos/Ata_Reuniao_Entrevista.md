@@ -9,7 +9,7 @@ Registro da entrevista com o cliente, feita por e-mail.
 | Campo | Valor |
 |---|---|
 | Fase da entrevista | Rodada 1, execução (por e-mail) |
-| Data | a preencher (data da resposta; o e-mail do professor chegou às 09h54) |
+| Data | 03/12/2026 (resposta do professor às 09h54) |
 | Local | por e-mail |
 | Redator | Gustavo Silva Guimarães de Brito |
 | Projeto | SPG - SmartPark Guarita |
@@ -47,13 +47,13 @@ As perguntas foram enviadas em um único e-mail da equipe. As respostas abaixo s
 
 | Resposta | O que muda no aplicativo e nos documentos |
 |---|---|
-| 1 | O porteiro precisa entrar com login e senha. A equipe estendeu o login a todos os perfis: o aplicativo abre só o que o perfil da conta permite. O administrador cadastra os usuários. Cada entrada e saída guarda o nome do porteiro (US13, US14) |
+| 1 | O porteiro precisa entrar com login e senha. A equipe estendeu o login a todos os perfis: o aplicativo abre só o que o perfil da conta permite. O administrador cadastra os usuários. Cada entrada e cada saída guarda o nome do porteiro que a registrou (US03, US13, US14) |
 | 2 | O veículo passa a ter o tipo, carro ou moto. Servidor e veículo guardam só os dados mínimos: nome e matrícula; placa, tipo, modelo e cor (US06) |
-| 3 | Placa não autorizada de servidor: o porteiro faz um cadastro temporário e libera a entrada (US15). De outra pessoa: o porteiro registra a ocorrência e aciona o superior (US16, US17) |
+| 3 | Placa não autorizada de servidor: o porteiro faz um cadastro temporário e libera a entrada (US15). De outra pessoa: o porteiro registra a ocorrência e aciona o superior (US16, US17). Depois, o administrador pode efetivar o cadastro temporário |
 | 4 | A solicitação do servidor passa a valer na hora. A aprovação pelo administrador deixa de existir (US08 removida; US09 ajustada) |
 | 5 | A troca temporária vale só para o dia, de agora até as 23h59. A equipe entendeu que não há troca para data futura |
-| 6 | A troca soma-se ao veículo cadastrado: os dois continuam autorizados no dia |
-| 7 | Entradas, saídas e ocorrências com mais de 2 anos são apagadas automaticamente (US18) |
+| 6 | A troca soma-se ao veículo cadastrado: os dois continuam autorizados no dia. O servidor também pode ter mais de um veículo cadastrado |
+| 7 | Entradas, saídas, ocorrências e trocas temporárias com mais de 2 anos são apagadas automaticamente quando o app abre (US18) |
 
 ## Suposições da equipe
 

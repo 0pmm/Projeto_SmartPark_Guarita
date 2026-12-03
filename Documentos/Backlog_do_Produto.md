@@ -35,7 +35,7 @@ Quando algo mudar, atualize este arquivo e a planilha.
 | US17 | Construção | US17 - Consultar ocorrências | Administrador | Baixa | Sprint 3 | Feito |
 | US08 | Construção | US08 - Aprovar ou recusar solicitação (removida: a troca vale direto) | Administrador | Média | Removida | Removida |
 | P07 | Transição | Testes de sistema e correção de defeitos | Processo | Alta | Sprint 3 | A fazer |
-| P08 | Transição | Relatório de código, .apk, Checklist de Projeto e Ata final | Processo | Alta | Sprint 3 | A fazer |
+| P08 | Transição | Relatório de código, .apk, Checklist de Projeto e Ata final | Processo | Alta | Sprint 3 | Fazendo |
 | P09 | Transição | Apresentação final com demonstração | Processo | Alta | Apresentação | A fazer |
 
 Total: 27 itens.

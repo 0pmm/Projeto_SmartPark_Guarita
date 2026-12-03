@@ -10,7 +10,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 ## Sprint 3 (entrega em 27/11/2026)
 
-65 tarefas, 57 feitas.
+65 tarefas, 60 feitas.
 
 ### US04 - Ver veículos presentes
 
@@ -113,10 +113,10 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 ### Relatório de código, .apk, Checklist de Projeto e Ata final
 
-- [ ] T3.61: Gerar o .apk e o .zip do projeto
-- [ ] T3.62: Relatório de código (etapas, blocos de código, 'O que aconteceu?' e prints)
-- [ ] T3.63: Checklist de Projeto
-- [ ] T3.64: Ata da revisão final e Backlog do Produto atualizado
+- [x] T3.61: Gerar o .apk e o .zip do projeto
+- [x] T3.62: Relatório de código (etapas, blocos de código, 'O que aconteceu?' e prints)
+- [x] T3.63: Checklist de Projeto
+- [ ] T3.64: Ata da revisão final e Backlog do Produto atualizado (fazendo: rascunho em Ata_Revisao_Final.md)
 - [ ] T3.65: Roteiro e ensaio da apresentação (até 10 min, com demonstração)
 
 ---

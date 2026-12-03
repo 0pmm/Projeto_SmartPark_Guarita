@@ -65,6 +65,7 @@ Pré-condição: placa consultada e autorizada.
 |---|---|---|---|
 | 01 | Saída de veículo presente | placa que está dentro | Saída registrada com data e hora |
 | 02 | Saída de veículo que não entrou | placa sem entrada aberta | "Não há entrada registrada" |
+| 03 | Porteiro da saída | saída registrada por outro porteiro | O registro guarda quem registrou a entrada e quem registrou a saída |
 
 ## US04 - Ver veículos presentes
 
@@ -197,6 +198,7 @@ Pré-condição: consulta de uma placa que resultou em "Não autorizado".
 | 02 | Servidor que já existe | matrícula já cadastrada | Reaproveita o servidor, sem duplicar, e registra a entrada |
 | 03 | Campo obrigatório vazio | matrícula em branco | "Informe a matrícula" e nada é registrado |
 | 04 | Valida só hoje | consulta da mesma placa no dia seguinte | "Não autorizado" |
+| 05 | Administrador efetiva o cadastro | toque em "Efetivar" no servidor temporário | O servidor deixa de ser "Cadastro temporário" |
 
 ## US16 - Acionar o superior
 
@@ -224,3 +226,4 @@ Pré-condição: consulta de uma placa que resultou em "Não autorizado".
 |---|---|---|---|
 | 01 | Limite de 2 anos | data de hoje | O limite do histórico é a mesma data, 2 anos antes (teste automático `ValidadeTest`) |
 | 02 | Limpeza | registros com mais de 2 anos | São apagados ao abrir o aplicativo |
+| 03 | Limpeza das trocas | trocas temporárias com mais de 2 anos | São apagadas junto com o histórico |

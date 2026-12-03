@@ -8,7 +8,7 @@ Este relatório conta, em etapas, como o aplicativo foi construído. Cada etapa 
 **Repositório:** github.com/0pmm/Projeto_SmartPark_Guarita (pasta `SmartParkGuarita/`)
 **Ferramentas:** Android Studio, Kotlin, Jetpack Compose e Room.
 
-**Como o relatório marca o resultado:** onde houve teste automático, "O que aconteceu?" diz o resultado real da execução de 03/12/2026 (75 testes, 0 falhas). Onde o resultado é visual, ele diz o que a tela deve mostrar, e o print do tablet confirma. Os prints ficam em `Documentos/evidencias/`, com o nome do passo do roteiro de `Testes_de_Aceitacao.md` (por exemplo `M03.png`).
+**Como o relatório marca o resultado:** onde houve teste automático, "O que aconteceu?" diz o resultado real da execução de 03/12/2026 (78 testes, 0 falhas). Onde o resultado é visual, ele diz o que a tela deve mostrar, e o print do tablet confirma. Os prints ficam em `Documentos/evidencias/`, com o nome do passo do roteiro de `Testes_de_Aceitacao.md` (por exemplo `M03.png`).
 
 ## Estrutura do projeto
 
@@ -439,7 +439,7 @@ data class PorteiroUiState(
 
 ## Etapa 8: login e perfis
 
-O professor respondeu que, se o porteiro usa o app, é obrigatório ele se credenciar. A equipe estendeu o login a todos os perfis: o ViewModel confere o login e a senha no repositório (que compara o hash), guarda o usuário na sessão e devolve a conta, e o perfil dela decide a tela que abre. Cada entrada registrada leva o nome do porteiro.
+O professor respondeu que, se o porteiro usa o app, é obrigatório ele se credenciar. A equipe estendeu o login a todos os perfis: o ViewModel confere o login e a senha no repositório (que compara o hash), guarda o usuário na sessão e devolve a conta, e o perfil dela decide a tela que abre. Cada entrada e cada saída registrada leva o nome do porteiro que a registrou.
 
 **Arquivo:** `viewmodel/LoginViewModel.kt`
 
@@ -758,9 +758,9 @@ Cada caso das tabelas de `Historias_de_Usuario.md` virou um teste automático, q
 ./gradlew :app:testDebugUnitTest
 ```
 
-**O que aconteceu?** Execução de 03/12/2026: **75 testes, 0 falhas** (60 de aceitação e 15 unitários). O relatório completo, caso a caso, está em `Documentos/Testes_de_Aceitacao.md`, e o do Gradle em `SmartParkGuarita/app/build/reports/tests/testDebugUnitTest/index.html`.
+**O que aconteceu?** Execução de 03/12/2026: **78 testes, 0 falhas** (63 de aceitação e 15 unitários). O relatório completo, caso a caso, está em `Documentos/Testes_de_Aceitacao.md`, e o do Gradle em `SmartParkGuarita/app/build/reports/tests/testDebugUnitTest/index.html`.
 
-**Print:** Resultado: 75 testes, 0 falhas, no relatório do Gradle.
+**Print:** Resultado: 78 testes, 0 falhas, no relatório do Gradle.
 
 ---
 

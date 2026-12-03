@@ -62,5 +62,5 @@ Estas necessidades alimentam o Backlog do Produto e as histórias de usuário (`
 - N5: o servidor registra, ele mesmo, uma troca temporária de veículo para o dia, que vale direto e soma-se ao veículo cadastrado (D2).
 - N6: liberar um servidor que não está cadastrado, com cadastro temporário, e acionar o superior nos demais casos, registrando a ocorrência.
 - N7: informar a ocupação do estacionamento e o movimento por turno (D3).
-- N8: guardar o histórico de entradas e saídas por 2 anos.
+- N8: guardar o histórico de entradas e saídas (com o porteiro de cada uma) por 2 anos.
 - N9: proteger os dados pessoais (nome, placa, horários) conforme a LGPD, com acesso restrito por perfil.

@@ -1,11 +1,11 @@
 # Modelo de Arquitetura
 
 **SPG - SmartPark Guarita**
-Versão 1.0. Descreve o que está implementado em `SmartParkGuarita/`.
+Versão 2.0. Descreve o que está implementado em `SmartParkGuarita/`.
 
 ## 1. Visão geral
 
-Aplicativo Android nativo, em Kotlin, com interface em Jetpack Compose e persistência local em Room (SQLite). Não há servidor: todos os dados e os quatro perfis ficam no mesmo aparelho, o tablet da portaria. O perfil é escolhido na tela inicial, sem login.
+Aplicativo Android nativo, em Kotlin, com interface em Jetpack Compose e persistência local em Room (SQLite). Não há servidor: todos os dados e os perfis ficam no mesmo aparelho, o tablet da portaria. O porteiro entra com login e senha; o administrador e o servidor escolhem o perfil na tela inicial.
 
 ```mermaid
 flowchart TD
@@ -39,26 +39,27 @@ flowchart TD
 ```
 app/src/main/java/com/example/smartparkguarita
 ├── MainActivity.kt
-├── SmartParkApplication.kt      cria o banco e o repositório
+├── SmartParkApplication.kt      cria o banco, o repositório e a sessão do porteiro
 ├── domain
-│   └── Dominio.kt               enums, validação de placa, resultados
+│   └── Dominio.kt               enums, placa, validade, senha, resultados
 ├── data
 │   ├── AppDatabase.kt
 │   ├── SmartParkRepository.kt   regras de negócio
 │   ├── dao/Daos.kt
 │   └── entity/Entidades.kt
 ├── viewmodel
-│   ├── PorteiroViewModel.kt
-│   ├── AdminViewModel.kt
-│   ├── ServidorViewModel.kt
-│   ├── PainelViewModel.kt
-│   ├── AppViewModelProvider.kt
-│   └── Aviso.kt
+│   ├── LoginViewModel.kt, SessaoPorteiro.kt
+│   ├── PorteiroViewModel.kt, AdminViewModel.kt
+│   ├── ServidorViewModel.kt, PainelViewModel.kt
+│   └── AppViewModelProvider.kt, Aviso.kt
 └── ui
     ├── SmartParkNavHost.kt      navegação
     ├── TelaBase.kt, Componentes.kt
-    ├── PerfilScreen.kt, PorteiroScreen.kt, PresentesScreen.kt
-    ├── AdminScreens.kt, ServidorScreens.kt, PainelScreen.kt
+    ├── PerfilScreen.kt, LoginScreen.kt
+    ├── PorteiroScreen.kt, PresentesScreen.kt
+    ├── AdminHomeScreen.kt, ServidoresScreen.kt, VeiculosScreen.kt
+    ├── TrocasScreen.kt, PorteirosScreen.kt, OcorrenciasScreen.kt
+    ├── ServidorScreens.kt, PainelScreen.kt
     └── theme
 ```
 
@@ -67,16 +68,18 @@ app/src/main/java/com/example/smartparkguarita
 ```mermaid
 erDiagram
     SERVIDOR ||--o{ VEICULO : possui
-    SERVIDOR ||--o{ TROCA_TEMPORARIA : solicita
+    SERVIDOR ||--o{ TROCA_TEMPORARIA : registra
 
     SERVIDOR {
         long id PK
         string nome
-        string matricula
+        string matricula UK
+        boolean temporario
     }
     VEICULO {
         long id PK
         string placa UK
+        string tipo
         string modelo
         string cor
         long servidorId FK
@@ -85,12 +88,12 @@ erDiagram
         long id PK
         long servidorId FK
         string placa
+        string tipo
         string modelo
         string cor
         string motivo
         long inicio
         long fim
-        string status
     }
     REGISTRO_ACESSO {
         long id PK
@@ -99,52 +102,73 @@ erDiagram
         long saida
         string porteiro
     }
+    PORTEIRO {
+        long id PK
+        string nome
+        string login UK
+        string sal
+        string senhaHash
+    }
+    OCORRENCIA {
+        long id PK
+        string placa
+        long instante
+        string porteiro
+        string descricao
+    }
 ```
 
 | Entidade | Observações |
 |---|---|
-| Servidor | Excluir um servidor exclui seus veículos e suas trocas (exclusão em cascata) |
-| Veículo | A placa é única |
-| TrocaTemporaria | `status` é PENDENTE, APROVADA ou RECUSADA. `inicio` e `fim` são instantes em milissegundos |
-| RegistroAcesso | Guarda a placa, não o veículo, para registrar também os que entram por troca temporária. `saida` é nula enquanto o veículo está dentro |
+| Servidor | A matrícula é única. `temporario` marca o cadastro feito pelo porteiro. Excluir um servidor exclui seus veículos e suas trocas (cascata) |
+| Veículo | A placa é única. `tipo` é CARRO ou MOTO |
+| TrocaTemporaria | Autorização do dia, sem status de aprovação. `inicio` e `fim` são instantes em milissegundos, e `fim` é sempre 23h59 do mesmo dia |
+| RegistroAcesso | Guarda a placa, não o veículo, para registrar também os que entram por troca. `saida` é nula enquanto o veículo está dentro |
+| Porteiro | A senha nunca é guardada: só o hash SHA-256 com um sal aleatório |
+| Ocorrencia | Registro do veículo não autorizado que não era de servidor |
 
-Enums em `domain/Dominio.kt`: `Perfil`, `StatusSolicitacao`, `Turno` e `Duracao` (Hoje, 3 dias ou 7 dias, sempre até 23h59).
+O banco está na versão 2. Como o app ainda não está em produção, ao mudar o esquema o banco antigo, com dados de teste, é recriado.
 
 ## 5. Regras de negócio
 
+**Login do porteiro** (`entrar`): procura o porteiro pelo login e confere a senha pelo hash. A sessão guarda o porteiro, e o nome dele vai em cada entrada.
+
 **Consulta de placa** (`consultarPlaca`):
 
-1. Placa inválida (fora do formato ABC1234 ou ABC1D23): PLACA INVÁLIDA.
-2. Existe troca APROVADA com a hora atual entre `inicio` e `fim`: AUTORIZADO por troca temporária, com a validade.
+1. Placa fora do formato ABC1234 ou ABC1D23: PLACA INVÁLIDA.
+2. Existe troca com a hora atual entre `inicio` e `fim`: AUTORIZADO por troca temporária, com a validade.
 3. Senão, existe veículo cadastrado com a placa: AUTORIZADO.
-4. Senão: NÃO AUTORIZADO.
+4. Senão: NÃO AUTORIZADO. A troca soma-se ao veículo cadastrado, então os dois continuam valendo.
 
-**Entrada:** só se a placa está autorizada e não há registro em aberto (`saida` nula) para ela.
+**Entrada:** só se a placa está autorizada e não há registro em aberto (`saida` nula).
 
 **Saída:** só se há registro em aberto para a placa.
 
-**Ocupação:** quantidade de registros com `saida` nula.
+**Liberar servidor** (`liberarServidor`, em uma transação): usa o servidor com a matrícula informada ou cria um cadastro temporário, registra a troca do dia e registra a entrada.
 
-**Movimento por turno:** entradas e saídas agrupadas pelo turno da hora do registro. Os horários dos turnos (manhã 6h a 12h, tarde 12h a 18h, noite 18h a 6h) são provisórios, até a resposta da pergunta 11 da entrevista.
+**Acionar o superior** (`acionarSuperior`): grava uma ocorrência com a placa, a hora e o porteiro.
 
-**Trocas temporárias:** o administrador cadastra já aprovada; o servidor solicita e ela nasce PENDENTE; só o administrador aprova ou recusa, e uma solicitação já decidida não pode ser decidida de novo.
+**Troca temporária** (`registrarTrocaDoDia`): usada pelo administrador e pelo servidor. Vale direto, de agora até 23h59.
 
-**Validação:** placa válida, campos obrigatórios preenchidos e fim da validade não anterior ao início.
+**Histórico** (`apagarHistoricoAntigo`): ao abrir o app, apaga entradas, saídas e ocorrências com mais de 2 anos.
 
-Na primeira execução o app cria dados fictícios (dois servidores, dois veículos e uma troca temporária de exemplo) para testes e demonstração.
+**Ocupação e movimento por turno:** contagem de registros com `saida` nula, e entradas e saídas agrupadas pelo turno da hora do registro. Os horários dos turnos (manhã 6h a 12h, tarde 12h a 18h, noite 18h a 6h) são uma suposição da equipe.
+
+Na primeira execução o app cria dados fictícios: dois servidores, três veículos (dois carros e uma moto) e um porteiro de exemplo (login `porteiro`, senha `1234`).
 
 ## 6. Conceitos da disciplina e onde aparecem
 
 | Conceito | Onde |
 |---|---|
 | Strings | Validação e normalização da placa (`Placa`) |
-| Coleções | Listas de veículos, solicitações e presentes; agrupamento por turno em `movimentoPorTurno` |
+| Coleções | Listas de veículos, trocas e presentes; agrupamento por turno em `movimentoPorTurno` |
 | Funções | Regras do repositório e funções de validação |
 | Orientação a objetos | Entidades, enums, interfaces seladas de resultado, ViewModels |
-| Tratamento de exceções | Placa repetida (`SQLiteConstraintException`) e resultados de erro nas operações |
-| Validação de formulários | Cadastros e solicitações, com mensagens de erro nos diálogos |
-| Persistência | Room, com DAOs e `AppDatabase` |
+| Tratamento de exceções | Placa, matrícula ou login repetidos (`SQLiteConstraintException`) e resultados de erro nas operações |
+| Validação de formulários | Cadastros, login e registros, com mensagens de erro nos diálogos |
+| Persistência | Room, com DAOs, transação e `AppDatabase` |
+| Segurança | Senha do porteiro guardada com hash e sal (`Senha`) |
 
 ## 7. Testes
 
-Testes unitários em `app/src/test`: validação de placa, turnos e validade das trocas (11 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.
+Testes unitários em `app/src/test`: validação de placa, validade das trocas e do histórico, senha com hash e turnos (15 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.

@@ -1,17 +1,15 @@
 # Modelo de Casos de Uso
 
 **SPG - SmartPark Guarita**
-Versão 0.1 (rascunho, a revisar depois da entrevista com o cliente)
+Versão 1.0, com as respostas da entrevista.
 
 ## 1. Atores
 
 | Ator | Descrição |
 |---|---|
-| Porteiro | Trabalha na guarita, consulta placas e registra entradas e saídas |
-| Administrador | Mantém os cadastros, as trocas temporárias e avalia solicitações; acompanha o painel |
-| Servidor/Professor | Solicita trocas temporárias e acompanha os próprios pedidos |
-
-O perfil Painel é uma tela de consulta usada pelo Administrador (casos de uso UC11 e UC12).
+| Porteiro | Trabalha na guarita. Entra com login e senha, consulta placas e registra entradas, saídas e ocorrências |
+| Administrador | Mantém os cadastros, as trocas temporárias e os porteiros; acompanha as ocorrências e o painel |
+| Servidor/Professor | Registra trocas temporárias de veículo para o dia e acompanha os próprios registros |
 
 ## 2. Diagrama
 
@@ -22,122 +20,137 @@ flowchart LR
     S([Servidor/Professor])
 
     subgraph SPG["SmartPark Guarita"]
+        UC13(UC13 Entrar com login)
         UC01(UC01 Consultar placa)
         UC02(UC02 Registrar entrada)
         UC03(UC03 Registrar saída)
         UC04(UC04 Listar veículos presentes)
+        UC15(UC15 Liberar servidor)
+        UC16(UC16 Acionar o superior)
         UC05(UC05 Gerenciar servidores)
         UC06(UC06 Gerenciar veículos)
         UC07(UC07 Cadastrar troca temporária)
-        UC08(UC08 Avaliar solicitação)
-        UC09(UC09 Solicitar troca temporária)
-        UC10(UC10 Acompanhar solicitação)
+        UC14(UC14 Gerenciar porteiros)
+        UC17(UC17 Consultar ocorrências)
         UC11(UC11 Consultar ocupação)
         UC12(UC12 Consultar movimento por turno)
+        UC09(UC09 Registrar troca temporária)
+        UC10(UC10 Acompanhar registros)
     end
 
+    P --- UC13
     P --- UC01
     P --- UC02
     P --- UC03
     P --- UC04
+    P --- UC15
+    P --- UC16
     A --- UC05
     A --- UC06
     A --- UC07
-    A --- UC08
+    A --- UC14
+    A --- UC17
     A --- UC11
     A --- UC12
     S --- UC09
     S --- UC10
     UC02 -. inclui .-> UC01
+    UC15 -. estende .-> UC01
+    UC16 -. estende .-> UC01
 ```
 
 ## 3. Lista de casos de uso
 
-| Caso de uso | Ator | História de usuário | Resumo |
+| Caso de uso | Ator | História | Resumo |
 |---|---|---|---|
 | UC01 Consultar placa | Porteiro | US01 | Digita a placa e vê se o veículo está autorizado |
 | UC02 Registrar entrada | Porteiro | US02 | Registra a entrada de um veículo autorizado |
 | UC03 Registrar saída | Porteiro | US03 | Registra a saída de um veículo que está dentro |
 | UC04 Listar veículos presentes | Porteiro | US04 | Mostra os veículos que entraram e ainda não saíram |
 | UC05 Gerenciar servidores | Administrador | US05 | Cadastra, edita e exclui servidores |
-| UC06 Gerenciar veículos | Administrador | US06 | Cadastra, edita e exclui veículos de um servidor |
-| UC07 Cadastrar troca temporária | Administrador | US07 | Autoriza uma placa por um período |
-| UC08 Avaliar solicitação | Administrador | US08 | Aprova ou recusa uma solicitação de troca |
-| UC09 Solicitar troca temporária | Servidor | US09 | Pede autorização para entrar com outro veículo |
-| UC10 Acompanhar solicitação | Servidor | US10 | Vê o status dos próprios pedidos |
+| UC06 Gerenciar veículos | Administrador | US06 | Cadastra, edita e exclui carros e motos de um servidor |
+| UC07 Cadastrar troca temporária | Administrador | US07 | Autoriza uma placa para o dia |
+| UC09 Registrar troca temporária | Servidor | US09 | Registra o outro veículo do dia, que vale direto |
+| UC10 Acompanhar registros | Servidor | US10 | Vê as trocas que registrou e se ainda valem |
 | UC11 Consultar ocupação | Administrador | US11 | Vê quantos veículos estão no estacionamento agora |
 | UC12 Consultar movimento por turno | Administrador | US12 | Vê entradas e saídas por turno |
+| UC13 Entrar com login | Porteiro | US13 | Identifica-se com login e senha |
+| UC14 Gerenciar porteiros | Administrador | US14 | Cadastra, edita e exclui porteiros |
+| UC15 Liberar servidor | Porteiro | US15 | Cadastra temporariamente o servidor da placa não autorizada e libera a entrada |
+| UC16 Acionar o superior | Porteiro | US16 | Registra a ocorrência da placa não autorizada que não é de servidor |
+| UC17 Consultar ocorrências | Administrador | US17 | Vê as ocorrências registradas na portaria |
+
+O caso de uso UC08 (aprovar solicitações) foi removido: a troca temporária vale direto. A limpeza do histórico com mais de 2 anos (US18) é automática e não tem ator.
 
 ## 4. Descrição dos casos de uso principais
+
+### UC13 Entrar com login
+
+- **Ator:** Porteiro
+- **Fluxo principal:**
+  1. O porteiro escolhe o perfil Porteiro.
+  2. O sistema pede o login e a senha.
+  3. O porteiro informa os dados e confirma.
+  4. O sistema confere a senha e abre a tela do porteiro, com o nome dele.
+- **Fluxos alternativos:**
+  - 4a. Login ou senha incorretos: o sistema avisa e limpa a senha.
+- **Pós-condição:** todas as entradas e saídas seguintes levam o nome do porteiro.
 
 ### UC01 Consultar placa
 
 - **Ator:** Porteiro
-- **Pré-condição:** perfil Porteiro selecionado.
+- **Pré-condição:** porteiro logado.
 - **Fluxo principal:**
   1. O porteiro digita a placa.
   2. O sistema valida o formato da placa.
-  3. O sistema procura uma troca temporária aprovada e dentro da validade para a placa.
-  4. Se não houver, o sistema procura a placa entre os veículos cadastrados.
-  5. O sistema mostra o resultado: "Autorizado" (com o nome do servidor), "Autorizado por troca temporária, válida até [data e hora]" ou "Não autorizado".
+  3. O sistema procura uma troca temporária válida hoje para a placa.
+  4. Se não houver, procura a placa entre os veículos cadastrados.
+  5. O sistema mostra o resultado: "Autorizado" (com o servidor), "Autorizado por troca temporária, válida até 23h59" ou "Não autorizado".
 - **Fluxos alternativos:**
-  - 2a. Placa em formato inválido: o sistema mostra a mensagem de placa inválida e pede nova digitação.
-- **Pós-condição:** nenhuma alteração nos dados.
+  - 2a. Placa em formato inválido: o sistema avisa e pede nova digitação.
+  - 5a. "Não autorizado": o porteiro segue para o UC15 (se for servidor) ou para o UC16.
 
 ### UC02 Registrar entrada
 
 - **Ator:** Porteiro
 - **Pré-condição:** a placa foi consultada e está autorizada (UC01).
-- **Fluxo principal:**
-  1. O porteiro confirma a entrada.
-  2. O sistema registra a placa, a data, a hora e o porteiro.
-  3. O sistema confirma o registro.
-- **Fluxos alternativos:**
-  - 1a. Veículo não autorizado: o sistema não cria o registro e avisa.
-  - 1b. Veículo já está dentro: o sistema avisa que a entrada já foi registrada.
-- **Pós-condição:** o veículo passa a constar na lista de presentes.
+- **Fluxo principal:** o porteiro confirma a entrada, e o sistema registra a placa, a data, a hora e o nome do porteiro.
+- **Fluxos alternativos:** se o veículo já está dentro, o sistema avisa e não registra de novo.
 
-### UC03 Registrar saída
+### UC15 Liberar servidor
 
 - **Ator:** Porteiro
+- **Pré-condição:** a consulta da placa resultou em "Não autorizado".
 - **Fluxo principal:**
-  1. O porteiro informa a placa do veículo que está saindo.
-  2. O sistema encontra a entrada em aberto e registra a data e a hora da saída.
+  1. O porteiro escolhe "É servidor: cadastrar e liberar".
+  2. Informa nome, matrícula, tipo, modelo, cor e motivo.
+  3. O sistema usa o servidor com aquela matrícula ou cria um cadastro temporário.
+  4. O sistema registra a troca temporária do dia para a placa e registra a entrada.
 - **Fluxos alternativos:**
-  - 2a. Não há entrada em aberto para a placa: o sistema avisa que não há entrada registrada.
-- **Pós-condição:** o veículo sai da lista de presentes.
+  - 3a. Campo obrigatório vazio: o sistema avisa e não registra nada.
+- **Pós-condição:** o veículo entra; a autorização vale só até 23h59 de hoje.
 
-### UC07 Cadastrar troca temporária
+### UC16 Acionar o superior
 
-- **Ator:** Administrador
-- **Fluxo principal:**
-  1. O administrador escolhe o servidor e informa placa, modelo, cor, motivo, início e fim da validade.
-  2. O sistema valida o formulário.
-  3. O sistema salva a troca como aprovada.
-- **Fluxos alternativos:**
-  - 2a. Campo obrigatório vazio ou fim anterior ao início: o sistema mostra a mensagem de erro.
-- **Pós-condição:** a placa é autorizada pelo período informado e deixa de ser autorizada quando ele termina.
+- **Ator:** Porteiro
+- **Pré-condição:** a consulta da placa resultou em "Não autorizado" e a pessoa não é servidor.
+- **Fluxo principal:** o porteiro escolhe "Não é servidor: acionar o superior" e confirma. O sistema registra a ocorrência, com a placa, a hora e o porteiro, e avisa para acionar o superior.
+- **Pós-condição:** o veículo não entra, e a ocorrência fica visível para o administrador (UC17).
 
-### UC08 Avaliar solicitação
-
-- **Ator:** Administrador
-- **Pré-condição:** existe uma solicitação pendente (UC09).
-- **Fluxo principal:**
-  1. O administrador abre a lista de solicitações pendentes.
-  2. Escolhe uma solicitação e a aprova ou recusa.
-  3. O sistema atualiza o status e, se aprovada, autoriza a placa no período.
-- **Fluxos alternativos:**
-  - 2a. Solicitação já decidida: o sistema não permite decidir de novo.
-
-### UC09 Solicitar troca temporária
+### UC09 Registrar troca temporária
 
 - **Ator:** Servidor/Professor
 - **Fluxo principal:**
-  1. O servidor informa placa, modelo, cor, motivo e período.
-  2. O sistema valida o formulário.
-  3. O sistema cria a solicitação com status "pendente".
+  1. O servidor escolhe o próprio nome na lista.
+  2. Informa placa, tipo, modelo, cor e motivo.
+  3. O sistema valida o formulário e registra a troca, de agora até 23h59.
 - **Fluxos alternativos:**
-  - 2a. Campo obrigatório vazio ou período inválido: o sistema mostra a mensagem de erro.
+  - 3a. Campo obrigatório vazio ou placa inválida: o sistema avisa.
+- **Pós-condição:** a placa passa a ser autorizada hoje, além dos veículos já cadastrados do servidor.
+
+### UC07 Cadastrar troca temporária
+
+O administrador escolhe o servidor e informa os mesmos dados do UC09. O resultado é o mesmo: a troca vale hoje, até 23h59.
 
 ### UC11 e UC12 Consultar ocupação e movimento por turno
 
@@ -148,12 +161,13 @@ flowchart LR
 
 | Nº | Regra |
 |---|---|
-| RN1 | Uma placa está autorizada se houver uma troca temporária aprovada e dentro da validade, ou se pertencer a um veículo cadastrado |
-| RN2 | A troca temporária expira sozinha no fim do período, sem alterar o cadastro do veículo habitual |
-| RN3 | Só é possível registrar entrada de veículo autorizado e que não esteja dentro |
-| RN4 | Só é possível registrar saída de veículo com entrada em aberto |
-| RN5 | A placa é única entre os veículos cadastrados |
-| RN6 | A solicitação do servidor nasce "pendente" e só o administrador a aprova ou recusa (a confirmar na entrevista) |
-| RN7 | O fim da validade de uma troca não pode ser anterior ao início |
-
-As regras RN6 e o comportamento do veículo habitual durante a troca (pergunta 14) dependem das respostas do cliente.
+| RN1 | Uma placa está autorizada se houver uma troca temporária válida hoje, ou se pertencer a um veículo cadastrado |
+| RN2 | A troca temporária vale só para o dia, até 23h59, e expira sozinha |
+| RN3 | A troca soma-se ao veículo cadastrado, não o substitui |
+| RN4 | A troca temporária vale direto, sem aprovação |
+| RN5 | Só é possível registrar entrada de veículo autorizado e que não esteja dentro |
+| RN6 | Só é possível registrar saída de veículo com entrada em aberto |
+| RN7 | A placa é única entre os veículos cadastrados, e a matrícula é única entre os servidores |
+| RN8 | O porteiro só usa o aplicativo depois de entrar com login e senha |
+| RN9 | Placa não autorizada de servidor: cadastro temporário e liberação pelo porteiro. De outra pessoa: ocorrência e superior acionado |
+| RN10 | Entradas, saídas e ocorrências com mais de 2 anos são apagadas |

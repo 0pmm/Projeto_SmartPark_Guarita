@@ -3,10 +3,12 @@ package com.example.smartparkguarita.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
+import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.domain.Placa
 import com.example.smartparkguarita.domain.ResultadoConsulta
 import com.example.smartparkguarita.domain.ResultadoOperacao
+import com.example.smartparkguarita.domain.TipoVeiculo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,26 +21,36 @@ data class PorteiroUiState(
     val placa: String = "",
     val resultado: ResultadoConsulta? = null,
     val mensagem: String? = null,
-    val mensagemEhErro: Boolean = false
+    val mensagemEhErro: Boolean = false,
+    val erroLiberacao: String? = null
 ) {
     /** A entrada só pode ser registrada depois de uma consulta que autorizou o veículo. */
     val podeRegistrarEntrada: Boolean
         get() = resultado is ResultadoConsulta.Autorizado || resultado is ResultadoConsulta.AutorizadoTroca
 
+    val naoAutorizado: Boolean
+        get() = resultado is ResultadoConsulta.NaoAutorizado
+
     val podeConsultar: Boolean
         get() = placa.isNotBlank()
 }
 
+/** US01 a US04, US15 e US16: consulta, entrada, saída, liberação de servidor e ocorrência. */
 class PorteiroViewModel(
     private val repositorio: SmartParkRepository,
-    private val nomePorteiro: String = "Porteiro"
+    private val sessao: SessaoPorteiro
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(PorteiroUiState())
     val estado: StateFlow<PorteiroUiState> = _estado.asStateFlow()
 
+    val porteiro: StateFlow<Porteiro?> = sessao.porteiro
+
     val presentes: StateFlow<List<RegistroAcesso>> = repositorio.presentes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    private val nomePorteiro: String
+        get() = sessao.porteiro.value?.nome ?: "Porteiro"
 
     fun aoMudarPlaca(texto: String) {
         _estado.update {
@@ -63,6 +75,38 @@ class PorteiroViewModel(
         viewModelScope.launch {
             aplicar(repositorio.registrarSaida(_estado.value.placa))
         }
+    }
+
+    fun limparErroLiberacao() {
+        _estado.update { it.copy(erroLiberacao = null) }
+    }
+
+    fun liberarServidor(
+        nome: String, matricula: String, tipo: TipoVeiculo, modelo: String, cor: String, motivo: String,
+        aoConcluir: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val resultado = repositorio.liberarServidor(
+                _estado.value.placa, nome, matricula, tipo, modelo, cor, motivo, nomePorteiro
+            )
+            when (resultado) {
+                is ResultadoOperacao.Sucesso -> {
+                    aplicar(resultado)
+                    aoConcluir()
+                }
+                is ResultadoOperacao.Erro -> _estado.update { it.copy(erroLiberacao = resultado.mensagem) }
+            }
+        }
+    }
+
+    fun acionarSuperior() {
+        viewModelScope.launch {
+            aplicar(repositorio.acionarSuperior(_estado.value.placa, nomePorteiro))
+        }
+    }
+
+    fun sair() {
+        sessao.sair()
     }
 
     private fun aplicar(resultado: ResultadoOperacao) {

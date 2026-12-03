@@ -1,23 +1,24 @@
 package com.example.smartparkguarita.domain
 
+import java.security.MessageDigest
+import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
 
 enum class Perfil(val rotulo: String, val descricao: String) {
-    PORTEIRO("Porteiro", "Consultar placas e registrar entradas e saídas"),
-    ADMINISTRADOR("Administrador", "Cadastros, trocas temporárias, solicitações e painel"),
-    SERVIDOR("Servidor/Professor", "Pedir uma troca temporária e acompanhar o pedido")
+    PORTEIRO("Porteiro", "Entrar com o seu login, consultar placas e registrar entradas e saídas"),
+    ADMINISTRADOR("Administrador", "Cadastros, trocas temporárias, ocorrências e painel"),
+    SERVIDOR("Servidor/Professor", "Pedir uma troca temporária de veículo para o dia")
 }
 
-enum class StatusSolicitacao(val rotulo: String) {
-    PENDENTE("Pendente"),
-    APROVADA("Aprovada"),
-    RECUSADA("Recusada")
+enum class TipoVeiculo(val rotulo: String) {
+    CARRO("Carro"),
+    MOTO("Moto")
 }
 
 /**
  * Turnos usados no painel.
- * Horários provisórios (pergunta 11 da entrevista): manhã 6h às 12h, tarde 12h às 18h e noite 18h às 6h.
+ * Horários provisórios (a equipe não perguntou ao professor): manhã 6h às 12h, tarde 12h às 18h e noite 18h às 6h.
  */
 enum class Turno(val rotulo: String) {
     MANHA("Manhã"),
@@ -47,6 +48,43 @@ object Placa {
     fun valida(texto: String): Boolean = padrao.matches(normalizar(texto))
 }
 
+/** Prazos do sistema: a troca temporária vale só para o dia, e o histórico é guardado por 2 anos. */
+object Validade {
+    fun fimDoDia(agora: Long, zona: ZoneId = ZoneId.systemDefault()): Long =
+        Instant.ofEpochMilli(agora).atZone(zona).toLocalDate()
+            .atTime(23, 59, 59).atZone(zona).toInstant().toEpochMilli()
+
+    fun limiteDoHistorico(agora: Long, zona: ZoneId = ZoneId.systemDefault()): Long =
+        Instant.ofEpochMilli(agora).atZone(zona).minusYears(2).toInstant().toEpochMilli()
+}
+
+enum class SituacaoTroca(val rotulo: String) {
+    ATIVA("Ativa"),
+    EXPIRADA("Expirada");
+
+    companion object {
+        fun de(fim: Long, agora: Long): SituacaoTroca = if (agora <= fim) ATIVA else EXPIRADA
+    }
+}
+
+/** Senhas dos porteiros: guardadas como hash SHA-256 com um sal aleatório, nunca em texto. */
+object Senha {
+    private val aleatorio = SecureRandom()
+
+    fun novoSal(): String {
+        val bytes = ByteArray(16)
+        aleatorio.nextBytes(bytes)
+        return bytes.paraHexadecimal()
+    }
+
+    fun calcular(senha: String, sal: String): String =
+        MessageDigest.getInstance("SHA-256").digest((sal + senha).toByteArray(Charsets.UTF_8)).paraHexadecimal()
+
+    fun confere(senha: String, sal: String, hash: String): Boolean = calcular(senha, sal) == hash
+
+    private fun ByteArray.paraHexadecimal(): String = joinToString("") { "%02x".format(it) }
+}
+
 sealed interface ResultadoConsulta {
     data class Autorizado(val placa: String, val servidor: String, val modelo: String) : ResultadoConsulta
 
@@ -61,20 +99,6 @@ sealed interface ResultadoOperacao {
     data class Sucesso(val mensagem: String) : ResultadoOperacao
 
     data class Erro(val mensagem: String) : ResultadoOperacao
-}
-
-/** Validade de uma troca temporária: começa agora e termina às 23h59 do último dia. */
-enum class Duracao(val rotulo: String, private val dias: Long) {
-    HOJE("Hoje", 0),
-    TRES_DIAS("3 dias", 2),
-    SETE_DIAS("7 dias", 6);
-
-    /** Devolve o início (o instante [agora]) e o fim da validade, em milissegundos. */
-    fun intervalo(agora: Long, zona: ZoneId = ZoneId.systemDefault()): Pair<Long, Long> {
-        val ultimoDia = Instant.ofEpochMilli(agora).atZone(zona).toLocalDate().plusDays(dias)
-        val fim = ultimoDia.atTime(23, 59, 59).atZone(zona).toInstant().toEpochMilli()
-        return agora to fim
-    }
 }
 
 data class MovimentoTurno(val turno: Turno, val entradas: Int, val saidas: Int)

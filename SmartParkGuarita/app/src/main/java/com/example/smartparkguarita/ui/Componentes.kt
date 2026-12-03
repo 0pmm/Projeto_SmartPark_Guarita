@@ -30,12 +30,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.smartparkguarita.data.entity.Servidor
-import com.example.smartparkguarita.domain.Duracao
-import com.example.smartparkguarita.domain.StatusSolicitacao
-import com.example.smartparkguarita.ui.theme.AlertaFundo
-import com.example.smartparkguarita.ui.theme.AlertaTexto
+import com.example.smartparkguarita.domain.SituacaoTroca
+import com.example.smartparkguarita.domain.TipoVeiculo
+import com.example.smartparkguarita.ui.theme.Cinza200
+import com.example.smartparkguarita.ui.theme.Cinza600
 import com.example.smartparkguarita.ui.theme.ErroFundo
 import com.example.smartparkguarita.ui.theme.ErroTexto
 import com.example.smartparkguarita.ui.theme.SucessoFundo
@@ -56,7 +58,7 @@ fun AvisoTexto(aviso: Aviso?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Cartão grande e clicável, usado nos menus. O [selo] mostra um número ou aviso, como "3 pendentes". */
+/** Cartão grande e clicável, usado nos menus. O [selo] mostra um número ou aviso. */
 @Composable
 fun CartaoMenu(titulo: String, descricao: String, aoClicar: () -> Unit, selo: String? = null) {
     Card(modifier = Modifier.fillMaxWidth().clickable(onClick = aoClicar)) {
@@ -92,15 +94,14 @@ fun CartaoMenu(titulo: String, descricao: String, aoClicar: () -> Unit, selo: St
 }
 
 @Composable
-fun EtiquetaStatus(status: StatusSolicitacao) {
-    val (fundo, texto) = when (status) {
-        StatusSolicitacao.PENDENTE -> AlertaFundo to AlertaTexto
-        StatusSolicitacao.APROVADA -> SucessoFundo to SucessoTexto
-        StatusSolicitacao.RECUSADA -> ErroFundo to ErroTexto
+fun EtiquetaSituacao(situacao: SituacaoTroca) {
+    val (fundo, texto) = when (situacao) {
+        SituacaoTroca.ATIVA -> SucessoFundo to SucessoTexto
+        SituacaoTroca.EXPIRADA -> Cinza200 to Cinza600
     }
     Surface(color = fundo, contentColor = texto, shape = RoundedCornerShape(50)) {
         Text(
-            status.rotulo,
+            situacao.rotulo,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold
@@ -134,12 +135,36 @@ fun CampoTexto(
 }
 
 @Composable
-fun ConfirmarDialogo(titulo: String, texto: String, aoConfirmar: () -> Unit, aoCancelar: () -> Unit) {
+fun CampoSenha(
+    valor: String,
+    aoMudar: (String) -> Unit,
+    rotulo: String,
+    modifier: Modifier = Modifier.fillMaxWidth()
+) {
+    OutlinedTextField(
+        value = valor,
+        onValueChange = aoMudar,
+        label = { Text(rotulo) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        modifier = modifier
+    )
+}
+
+@Composable
+fun ConfirmarDialogo(
+    titulo: String,
+    texto: String,
+    aoConfirmar: () -> Unit,
+    aoCancelar: () -> Unit,
+    rotuloConfirmar: String = "Excluir"
+) {
     AlertDialog(
         onDismissRequest = aoCancelar,
         title = { Text(titulo) },
         text = { Text(texto) },
-        confirmButton = { TextButton(onClick = aoConfirmar) { Text("Excluir") } },
+        confirmButton = { TextButton(onClick = aoConfirmar) { Text(rotuloConfirmar) } },
         dismissButton = { TextButton(onClick = aoCancelar) { Text("Cancelar") } }
     )
 }
@@ -180,19 +205,15 @@ fun SeletorServidor(
     }
 }
 
-/** Escolha da validade da troca temporária: hoje, 3 dias ou 7 dias. */
 @Composable
-fun SeletorDuracao(selecionada: Duracao, aoSelecionar: (Duracao) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Validade (termina às 23h59)", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Duracao.entries.forEach { duracao ->
-                FilterChip(
-                    selected = duracao == selecionada,
-                    onClick = { aoSelecionar(duracao) },
-                    label = { Text(duracao.rotulo) }
-                )
-            }
+fun SeletorTipo(selecionado: TipoVeiculo, aoSelecionar: (TipoVeiculo) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TipoVeiculo.entries.forEach { tipo ->
+            FilterChip(
+                selected = tipo == selecionado,
+                onClick = { aoSelecionar(tipo) },
+                label = { Text(tipo.rotulo) }
+            )
         }
     }
 }

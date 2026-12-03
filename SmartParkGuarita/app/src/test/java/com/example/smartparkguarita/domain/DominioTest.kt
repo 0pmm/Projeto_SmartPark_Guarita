@@ -1,7 +1,10 @@
 package com.example.smartparkguarita.domain
 
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,29 +35,55 @@ class PlacaTest {
     }
 }
 
-class DuracaoTest {
-    private val utc = java.time.ZoneOffset.UTC
-    private val agora = java.time.Instant.parse("2026-11-25T10:00:00Z").toEpochMilli()
+class ValidadeTest {
+    private val agora = Instant.parse("2026-11-25T10:00:00Z").toEpochMilli()
 
     @Test
-    fun hojeTerminaAs2359DoMesmoDia() {
-        val (inicio, fim) = Duracao.HOJE.intervalo(agora, utc)
-        assertEquals(agora, inicio)
-        assertEquals(java.time.Instant.parse("2026-11-25T23:59:59Z").toEpochMilli(), fim)
+    fun trocaTerminaAs2359DoMesmoDia() {
+        val fim = Validade.fimDoDia(agora, ZoneOffset.UTC)
+        assertEquals(Instant.parse("2026-11-25T23:59:59Z").toEpochMilli(), fim)
     }
 
     @Test
-    fun seteDiasTerminaNoSetimoDiaContandoHoje() {
-        val (_, fim) = Duracao.SETE_DIAS.intervalo(agora, utc)
-        assertEquals(java.time.Instant.parse("2026-12-01T23:59:59Z").toEpochMilli(), fim)
+    fun historicoEGuardadoPorDoisAnos() {
+        val limite = Validade.limiteDoHistorico(agora, ZoneOffset.UTC)
+        assertEquals(Instant.parse("2024-11-25T10:00:00Z").toEpochMilli(), limite)
     }
 
     @Test
-    fun oFimNuncaEAnteriorAoInicio() {
-        Duracao.entries.forEach { duracao ->
-            val (inicio, fim) = duracao.intervalo(agora, utc)
-            assertTrue(fim >= inicio)
-        }
+    fun trocaFicaAtivaAteOFimEDepoisExpira() {
+        val fim = Validade.fimDoDia(agora, ZoneOffset.UTC)
+        assertEquals(SituacaoTroca.ATIVA, SituacaoTroca.de(fim, agora))
+        assertEquals(SituacaoTroca.EXPIRADA, SituacaoTroca.de(fim, fim + 1))
+    }
+}
+
+class SenhaTest {
+    @Test
+    fun confereASenhaCorreta() {
+        val sal = Senha.novoSal()
+        val hash = Senha.calcular("1234", sal)
+        assertTrue(Senha.confere("1234", sal, hash))
+    }
+
+    @Test
+    fun recusaUmaSenhaErrada() {
+        val sal = Senha.novoSal()
+        val hash = Senha.calcular("1234", sal)
+        assertFalse(Senha.confere("4321", sal, hash))
+    }
+
+    @Test
+    fun osDoisSaisDiferentesGeramHashesDiferentes() {
+        assertNotEquals(
+            Senha.calcular("1234", "aaaa"),
+            Senha.calcular("1234", "bbbb")
+        )
+    }
+
+    @Test
+    fun aSenhaNaoApareceNoHash() {
+        assertFalse(Senha.calcular("1234", Senha.novoSal()).contains("1234"))
     }
 }
 

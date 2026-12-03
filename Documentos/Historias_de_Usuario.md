@@ -1,14 +1,6 @@
 # Histórias de Usuário: SmartPark Guarita (SPG)
 
-Versão provisória, baseada no TAP 0.1. Será revisada depois da entrevista com o Product Owner.
-Formato do template SpinOff: descrição, testes de aceitação e protótipo. Todos os dados abaixo são fictícios.
-
-## Suposições a confirmar na entrevista
-
-- Horários dos turnos (manhã, tarde e noite).
-- Se a solicitação do servidor precisa de aprovação do administrador.
-- Por qual aparelho o servidor acessa o app.
-- Por quanto tempo o histórico de entradas e saídas é guardado.
+Versão 1.0, com as respostas da entrevista. Formato do template SpinOff: descrição, testes de aceitação e protótipo. Todos os dados abaixo são fictícios.
 
 ## Resumo
 
@@ -19,255 +11,207 @@ Formato do template SpinOff: descrição, testes de aceitação e protótipo. To
 | US03 | Porteiro | Registrar saída | Alta | Implementada |
 | US04 | Porteiro | Ver veículos presentes | Média | Implementada |
 | US05 | Administrador | Gerenciar servidores | Alta | Implementada |
-| US06 | Administrador | Gerenciar veículos | Alta | Implementada |
+| US06 | Administrador | Gerenciar veículos (carros e motos) | Alta | Implementada |
 | US07 | Administrador | Cadastrar troca temporária | Alta | Implementada |
-| US08 | Administrador | Aprovar ou recusar solicitação | Média | Implementada |
-| US09 | Servidor | Solicitar troca temporária | Média | Implementada |
-| US10 | Servidor | Acompanhar solicitação | Baixa | Implementada |
-| US11 | Painel | Ver ocupação atual | Média | Implementada |
-| US12 | Painel | Ver entradas e saídas por turno | Baixa | Implementada |
+| US08 | Administrador | Aprovar ou recusar solicitação | Média | Removida: a troca vale direto |
+| US09 | Servidor | Registrar troca temporária | Média | Implementada |
+| US10 | Servidor | Acompanhar os registros | Baixa | Implementada |
+| US11 | Administrador | Ver ocupação atual | Média | Implementada |
+| US12 | Administrador | Ver entradas e saídas por turno | Baixa | Implementada |
+| US13 | Porteiro | Entrar no aplicativo com login | Alta | Implementada |
+| US14 | Administrador | Gerenciar porteiros | Alta | Implementada |
+| US15 | Porteiro | Liberar servidor não cadastrado | Alta | Implementada |
+| US16 | Porteiro | Acionar o superior | Média | Implementada |
+| US17 | Administrador | Consultar ocorrências | Baixa | Implementada |
+| US18 | Sistema | Guardar o histórico por 2 anos | Média | Implementada |
 
 "Implementada" quer dizer que a funcionalidade existe no app. Os testes de aceitação de cada história ainda precisam ser executados e registrados com prints.
-
-A prioridade é uma sugestão: o TAP diz para entregar primeiro o fluxo do porteiro.
 
 ---
 
 ## US01 - Consultar placa
 
-- **Caso de uso:** Consultar placa
-- **Número da história:** US01
-- **Estimativa:** a definir
-
 **Descrição:** Como porteiro, eu quero digitar uma placa e ver na hora se o veículo está autorizado, de modo que eu não precise abrir planilha nem lista impressa.
 
-**Testes de aceitação**
-
-Pré-condição: perfil Porteiro selecionado.
+Pré-condição: porteiro logado.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Placa de veículo cadastrado | Placa cadastrada | "Autorizado" com o nome do servidor |
-| 02 | Placa desconhecida | Placa que não existe no cadastro | "Não autorizado" |
-| 03 | Troca temporária dentro da validade | BRA2E19, com troca válida hoje | "Autorizado - troca temporária, válida até 23h59 de hoje" |
-| 04 | Troca temporária vencida | BRA2E19, com troca válida só até ontem | "Não autorizado" |
-| 05 | Placa em formato inválido | "12" | Mensagem de placa inválida |
-
-**Protótipo:** a referenciar.
+| 01 | Veículo cadastrado | `ABC1D23` | "Autorizado" com o nome do servidor |
+| 02 | Moto cadastrada | `MTO1A23` | "Autorizado" |
+| 03 | Placa desconhecida | `AAA0000` | "Não autorizado", com as opções de liberar o servidor ou acionar o superior |
+| 04 | Troca do dia | placa com troca registrada hoje | "Autorizado - troca temporária", com a validade |
+| 05 | Troca soma-se ao veículo cadastrado | `ABC1D23` com troca de outra placa do mesmo servidor | As duas placas aparecem como autorizadas |
+| 06 | Troca vencida | placa com troca de ontem | "Não autorizado" |
+| 07 | Placa inválida | `12` | "Placa inválida" |
 
 ## US02 - Registrar entrada
 
-- **Caso de uso:** Registrar entrada
-- **Número da história:** US02
-- **Estimativa:** a definir
-
 **Descrição:** Como porteiro, eu quero registrar a entrada de um veículo autorizado, de modo que fique guardado quem entrou, quando e por qual porteiro.
 
-**Testes de aceitação**
-
-Pré-condição: placa consultada e autorizada (US01).
+Pré-condição: placa consultada e autorizada.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Entrada de veículo autorizado | Placa autorizada | Registro criado com data, hora e porteiro |
-| 02 | Entrada de veículo não autorizado | Placa não autorizada | Registro não é criado e o app avisa |
-| 03 | Entrada duplicada | Placa que já está dentro | Mensagem de que o veículo já está no câmpus |
-
-**Protótipo:** a referenciar.
+| 01 | Entrada de veículo autorizado | placa autorizada | Registro com data, hora e o nome do porteiro logado |
+| 02 | Entrada de veículo não autorizado | placa não autorizada | O botão de entrada fica desativado |
+| 03 | Entrada duplicada | placa que já está dentro | "O veículo já está dentro do câmpus" |
 
 ## US03 - Registrar saída
 
-- **Caso de uso:** Registrar saída
-- **Número da história:** US03
-- **Estimativa:** a definir
-
 **Descrição:** Como porteiro, eu quero registrar a saída de um veículo, de modo que a lista de presentes e a ocupação fiquem corretas.
-
-**Testes de aceitação**
-
-Pré-condição: perfil Porteiro selecionado.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Saída de veículo presente | Placa que está dentro | Saída registrada com data e hora |
-| 02 | Saída de veículo que não entrou | Placa sem entrada aberta | Mensagem de que não há entrada registrada |
-
-**Protótipo:** a referenciar.
+| 01 | Saída de veículo presente | placa que está dentro | Saída registrada com data e hora |
+| 02 | Saída de veículo que não entrou | placa sem entrada aberta | "Não há entrada registrada" |
 
 ## US04 - Ver veículos presentes
 
-- **Caso de uso:** Listar veículos presentes
-- **Número da história:** US04
-- **Estimativa:** a definir
-
 **Descrição:** Como porteiro, eu quero ver a lista de veículos que estão dentro do câmpus agora, de modo que eu saiba quem ainda não saiu.
-
-**Testes de aceitação**
-
-Pré-condição: há entradas registradas.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Lista com veículos dentro | 2 entradas e 1 saída | Aparecem só os veículos sem saída |
-| 02 | Lista vazia | Nenhuma entrada em aberto | Mensagem de que não há veículos presentes |
-
-**Protótipo:** a referenciar.
+| 01 | Lista com veículos dentro | 2 entradas e 1 saída | Só o veículo sem saída |
+| 02 | Lista vazia | nenhuma entrada em aberto | "Não há veículos no câmpus no momento" |
 
 ## US05 - Gerenciar servidores
 
-- **Caso de uso:** Gerenciar servidores
-- **Número da história:** US05
-- **Estimativa:** a definir
-
 **Descrição:** Como administrador, eu quero cadastrar, editar e excluir servidores, de modo que o cadastro fique sempre atualizado.
 
-**Testes de aceitação**
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Cadastrar servidor | nome e matrícula | Servidor na lista |
+| 02 | Campo obrigatório vazio | nome em branco | Mensagem de campo obrigatório |
+| 03 | Matrícula repetida | matrícula já cadastrada | "Já existe um servidor com essa matrícula" |
+| 04 | Editar servidor | novo nome | Dado atualizado |
+| 05 | Excluir servidor | servidor com veículos | Pede confirmação e exclui também os veículos e as trocas dele |
 
-Pré-condição: perfil Administrador selecionado.
+## US06 - Gerenciar veículos (carros e motos)
+
+**Descrição:** Como administrador, eu quero cadastrar, editar e excluir os veículos de um servidor, informando se é carro ou moto, de modo que a portaria consulte placas confiáveis.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Cadastrar servidor | Nome e dados obrigatórios preenchidos | Servidor salvo e exibido na lista |
-| 02 | Campo obrigatório vazio | Nome em branco | Mensagem de campo obrigatório |
-| 03 | Editar servidor | Novo nome | Dado atualizado |
-| 04 | Excluir servidor | Servidor sem pendências | Servidor removido da lista |
-
-**Protótipo:** a referenciar.
-
-## US06 - Gerenciar veículos
-
-- **Caso de uso:** Gerenciar veículos
-- **Número da história:** US06
-- **Estimativa:** a definir
-
-**Descrição:** Como administrador, eu quero cadastrar, editar e excluir veículos de um servidor, de modo que a portaria consulte placas confiáveis.
-
-**Testes de aceitação**
-
-Pré-condição: existe ao menos um servidor cadastrado.
-
-| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
-|---|---|---|---|
-| 01 | Cadastrar veículo | Placa válida, modelo, cor | Veículo salvo e ligado ao servidor |
-| 02 | Placa inválida | "AB-1" | Mensagem de placa inválida |
-| 03 | Placa repetida | Placa já cadastrada | Mensagem de placa já existente |
-| 04 | Excluir veículo | Veículo existente | Veículo removido |
-
-**Protótipo:** a referenciar.
+| 01 | Cadastrar carro | placa, tipo Carro, modelo, cor, servidor | Veículo na lista |
+| 02 | Cadastrar moto | placa, tipo Moto, modelo, cor, servidor | Veículo na lista, com o tipo Moto |
+| 03 | Placa inválida | `AB-1` | "Placa inválida" |
+| 04 | Placa repetida | placa já cadastrada | "Já existe um veículo com essa placa" |
+| 05 | Sem servidor | nenhum servidor escolhido | "Escolha o servidor dono do veículo" |
 
 ## US07 - Cadastrar troca temporária
 
-- **Caso de uso:** Cadastrar troca temporária
-- **Número da história:** US07
-- **Estimativa:** a definir
-
-**Descrição:** Como administrador, eu quero cadastrar uma troca temporária de veículo com início e fim de validade, de modo que a placa seja autorizada só durante o período.
-
-**Testes de aceitação**
-
-Pré-condição: existe um servidor cadastrado.
+**Descrição:** Como administrador, eu quero cadastrar uma troca temporária de veículo para o dia, de modo que a placa seja autorizada hoje, além do veículo cadastrado.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Cadastrar troca válida | Placa, início hoje, fim hoje | Troca salva e a placa passa a constar como autorizada |
-| 02 | Fim antes do início | Fim anterior ao início | Mensagem de período inválido |
-| 03 | Expiração automática | Troca com fim ontem | A placa volta a aparecer como não autorizada |
+| 01 | Cadastrar troca | servidor, placa, tipo, modelo, cor, motivo | Troca "Ativa", válida até 23h59 de hoje |
+| 02 | Campo obrigatório vazio | motivo em branco | "Informe o motivo" |
+| 03 | Expiração | consulta no dia seguinte | A placa volta a aparecer como não autorizada e a troca como "Expirada" |
+| 04 | Excluir troca | troca existente | Pede confirmação e remove a autorização |
 
-**Protótipo:** a referenciar.
+## US08 - Aprovar ou recusar solicitação (removida)
 
-## US08 - Aprovar ou recusar solicitação
+O professor respondeu que a solicitação do servidor "vale direto". Por isso não existe mais aprovação pelo administrador, e esta história foi removida.
 
-- **Caso de uso:** Avaliar solicitação
-- **Número da história:** US08
-- **Estimativa:** a definir
+## US09 - Registrar troca temporária
 
-**Descrição:** Como administrador, eu quero aprovar ou recusar as solicitações dos servidores, de modo que só trocas legítimas sejam autorizadas.
+**Descrição:** Como servidor, eu quero registrar uma troca temporária informando placa, tipo, modelo, cor e motivo, de modo que eu entre com outro veículo hoje sem mexer no cadastro.
 
-**Testes de aceitação**
-
-Pré-condição: existe uma solicitação pendente (US09).
+Pré-condição: servidor escolheu o próprio nome na lista.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Aprovar solicitação | Solicitação pendente | Status "aprovado" e a placa autorizada no período |
-| 02 | Recusar solicitação | Solicitação pendente | Status "recusado" e a placa continua não autorizada |
-| 03 | Avaliar solicitação já decidida | Solicitação aprovada | O app não permite decidir de novo |
+| 01 | Registro completo | `BRA2E19`, Carro, Onix, prata, "carro da esposa" | Troca "Ativa" na lista do servidor, valendo até 23h59 de hoje |
+| 02 | Campo obrigatório vazio | motivo em branco | Mensagem de campo obrigatório |
+| 03 | Vale direto | consulta da placa no perfil Porteiro | "Autorizado - troca temporária", sem passar pelo administrador |
 
-**Protótipo:** a referenciar.
+## US10 - Acompanhar os registros
 
-## US09 - Solicitar troca temporária
-
-- **Caso de uso:** Solicitar troca temporária
-- **Número da história:** US09
-- **Estimativa:** a definir
-
-**Descrição:** Como servidor, eu quero solicitar uma troca temporária informando placa, modelo, cor, motivo e período, de modo que eu entre com outro veículo sem precisar mexer no cadastro.
-
-**Testes de aceitação**
-
-Pré-condição: perfil Servidor/Professor selecionado.
+**Descrição:** Como servidor, eu quero ver as trocas que já registrei e se ainda estão valendo, de modo que eu saiba até quando o veículo está autorizado.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Solicitação completa | BRA2E19, Onix, prata, "carro da esposa", hoje | Solicitação criada com status "pendente" |
-| 02 | Campo obrigatório vazio | Motivo em branco | Mensagem de campo obrigatório |
-| 03 | Período inválido | Fim antes do início | Mensagem de período inválido |
-
-**Protótipo:** a referenciar.
-
-## US10 - Acompanhar solicitação
-
-- **Caso de uso:** Acompanhar solicitação
-- **Número da história:** US10
-- **Estimativa:** a definir
-
-**Descrição:** Como servidor, eu quero ver o status dos meus pedidos, de modo que eu saiba se minha troca foi aprovada.
-
-**Testes de aceitação**
-
-Pré-condição: o servidor tem solicitações.
-
-| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
-|---|---|---|---|
-| 01 | Ver status | Pedidos pendente, aprovado e recusado | Cada pedido mostra o status correto |
-| 02 | Sem pedidos | Servidor sem solicitações | Mensagem de que não há pedidos |
-
-**Protótipo:** a referenciar.
+| 01 | Ver os registros | trocas de hoje e de dias anteriores | Cada troca mostra "Ativa" ou "Expirada" e a validade |
+| 02 | Sem registros | servidor sem trocas | "Você ainda não registrou nenhuma troca" |
 
 ## US11 - Ver ocupação atual
 
-- **Caso de uso:** Consultar ocupação
-- **Número da história:** US11
-- **Estimativa:** a definir
-
 **Descrição:** Como administrador, eu quero ver quantos veículos estão no estacionamento agora, de modo que eu acompanhe a lotação.
-
-**Testes de aceitação**
-
-Pré-condição: há entradas e saídas registradas.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Contagem atual | 5 entradas e 2 saídas | Ocupação atual de 3 veículos |
-| 02 | Sem registros | Nenhuma entrada | Ocupação de 0 |
-
-**Protótipo:** a referenciar.
+| 01 | Contagem atual | 5 entradas e 2 saídas | 3 veículos |
+| 02 | Sem registros | nenhuma entrada | 0 veículos |
 
 ## US12 - Ver entradas e saídas por turno
 
-- **Caso de uso:** Consultar movimento por turno
-- **Número da história:** US12
-- **Estimativa:** a definir
-
 **Descrição:** Como administrador, eu quero ver as entradas e saídas por turno (manhã, tarde e noite), de modo que eu saiba em quais períodos o estacionamento lota.
-
-**Testes de aceitação**
-
-Pré-condição: há registros em turnos diferentes.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Agrupar por turno | Entradas às 8h, 14h e 20h | Uma entrada em cada turno |
-| 02 | Turno sem movimento | Nenhum registro na noite | Noite aparece com 0 |
+| 01 | Agrupar por turno | entradas às 8h, 14h e 20h | Uma entrada em cada turno |
+| 02 | Turno sem movimento | nenhum registro à noite | Noite com 0 |
 
-**Protótipo:** a referenciar.
+## US13 - Entrar no aplicativo com login
+
+**Descrição:** Como porteiro, eu quero entrar com o meu login e senha, de modo que cada entrada e saída fique registrada em meu nome.
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Login correto | `porteiro` e `1234` (dados de exemplo) | Abre a tela do porteiro, com o nome dele no título |
+| 02 | Senha errada | `porteiro` e `0000` | "Login ou senha incorretos" |
+| 03 | Campos vazios | login ou senha em branco | O botão Entrar fica desativado |
+| 04 | Nome no registro | entrada registrada depois do login | O registro e a lista de presentes mostram o nome do porteiro logado |
+
+## US14 - Gerenciar porteiros
+
+**Descrição:** Como administrador, eu quero cadastrar, editar e excluir porteiros, de modo que só quem está cadastrado use a portaria.
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Cadastrar porteiro | nome, login e senha de 4 ou mais caracteres | Porteiro na lista, que já consegue entrar |
+| 02 | Login repetido | login já usado | "Já existe um porteiro com esse login" |
+| 03 | Senha curta | senha de 2 caracteres | "A senha precisa ter pelo menos 4 caracteres" |
+| 04 | Editar sem trocar a senha | nome novo, senha vazia | Nome atualizado, a senha antiga continua valendo |
+| 05 | Excluir porteiro | porteiro existente | Ele não consegue mais entrar |
+
+## US15 - Liberar servidor não cadastrado
+
+**Descrição:** Como porteiro, eu quero fazer um cadastro temporário de um servidor cuja placa não está autorizada e liberar a entrada, de modo que ele entre sem esperar o administrador.
+
+Pré-condição: consulta de uma placa que resultou em "Não autorizado".
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Liberar servidor novo | nome, matrícula nova, tipo, modelo, cor e motivo | Entrada registrada e o servidor aparece na lista como "Cadastro temporário" |
+| 02 | Servidor que já existe | matrícula já cadastrada | Reaproveita o servidor, sem duplicar, e registra a entrada |
+| 03 | Campo obrigatório vazio | matrícula em branco | "Informe a matrícula" e nada é registrado |
+| 04 | Valida só hoje | consulta da mesma placa no dia seguinte | "Não autorizado" |
+
+## US16 - Acionar o superior
+
+**Descrição:** Como porteiro, eu quero registrar uma ocorrência quando a placa não autorizada não é de servidor, de modo que o superior seja acionado e fique um registro.
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Acionar o superior | placa não autorizada, confirmar | "Ocorrência registrada", com o aviso para acionar o superior |
+| 02 | Sem entrada | depois de acionar o superior | O veículo não entra na lista de presentes |
+
+## US17 - Consultar ocorrências
+
+**Descrição:** Como administrador, eu quero ver as ocorrências registradas na portaria, de modo que eu saiba quais veículos não autorizados apareceram.
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Ver ocorrências | ocorrência registrada na US16 | Aparece com placa, data, hora e porteiro |
+| 02 | Sem ocorrências | nenhuma registrada | "Nenhuma ocorrência registrada" |
+
+## US18 - Guardar o histórico por 2 anos
+
+**Descrição:** Como cliente, eu quero que o histórico de entradas, saídas e ocorrências seja guardado por 2 anos, de modo que o app cumpra a regra da LGPD sobre o prazo de guarda.
+
+| Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
+|---|---|---|---|
+| 01 | Limite de 2 anos | data de hoje | O limite do histórico é a mesma data, 2 anos antes (teste automático `ValidadeTest`) |
+| 02 | Limpeza | registros com mais de 2 anos | São apagados ao abrir o aplicativo |

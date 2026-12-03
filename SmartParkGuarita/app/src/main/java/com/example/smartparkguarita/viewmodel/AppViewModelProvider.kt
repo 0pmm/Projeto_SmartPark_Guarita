@@ -6,10 +6,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.smartparkguarita.SmartParkApplication
 
-/** Fábrica que entrega o repositório da aplicação aos ViewModels. */
+/** Fábrica que entrega o repositório e a sessão da aplicação aos ViewModels. */
 object AppViewModelProvider {
     val Fabrica = viewModelFactory {
-        initializer { PorteiroViewModel(aplicacao().repository) }
+        initializer { LoginViewModel(aplicacao().repository, aplicacao().sessao) }
+        initializer { PorteiroViewModel(aplicacao().repository, aplicacao().sessao) }
         initializer { PainelViewModel(aplicacao().repository) }
         initializer { AdminViewModel(aplicacao().repository) }
         initializer { ServidorViewModel(aplicacao().repository) }

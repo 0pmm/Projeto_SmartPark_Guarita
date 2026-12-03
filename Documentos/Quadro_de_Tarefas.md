@@ -10,7 +10,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 ## Sprint 3 (entrega em 27/11/2026)
 
-43 tarefas.
+65 tarefas, 45 feitas.
 
 ### US04 - Ver veículos presentes
 
@@ -28,7 +28,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.09: Tela em Compose com validação de formulário
 - [ ] T3.10: Testes de aceitação (Historias_de_Usuario.md)
 
-### US08 - Aprovar ou recusar solicitação
+### US09 - Registrar troca temporária
 
 - [x] T3.11: Consultas no Room (DAO)
 - [x] T3.12: Repositório e regras de negócio
@@ -36,15 +36,15 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.14: Tela em Compose com validação de formulário
 - [ ] T3.15: Testes de aceitação (Historias_de_Usuario.md)
 
-### US09 - Solicitar troca temporária
+### US10 - Acompanhar os registros
 
-- [x] T3.16: Entidade e DAO no Room
+- [x] T3.16: Consultas no Room (DAO)
 - [x] T3.17: Repositório e regras de negócio
 - [x] T3.18: ViewModel
 - [x] T3.19: Tela em Compose com validação de formulário
 - [ ] T3.20: Testes de aceitação (Historias_de_Usuario.md)
 
-### US10 - Acompanhar solicitação
+### US11 - Ver ocupação atual
 
 - [x] T3.21: Consultas no Room (DAO)
 - [x] T3.22: Repositório e regras de negócio
@@ -52,7 +52,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.24: Tela em Compose com validação de formulário
 - [ ] T3.25: Testes de aceitação (Historias_de_Usuario.md)
 
-### US11 - Ver ocupação atual
+### US12 - Ver entradas e saídas por turno
 
 - [x] T3.26: Consultas no Room (DAO)
 - [x] T3.27: Repositório e regras de negócio
@@ -60,33 +60,70 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.29: Tela em Compose com validação de formulário
 - [ ] T3.30: Testes de aceitação (Historias_de_Usuario.md)
 
-### US12 - Ver entradas e saídas por turno
+### US13 - Entrar no aplicativo com login
 
-- [x] T3.31: Consultas no Room (DAO)
+- [x] T3.31: Entidade e DAO no Room
 - [x] T3.32: Repositório e regras de negócio
 - [x] T3.33: ViewModel
 - [x] T3.34: Tela em Compose com validação de formulário
 - [ ] T3.35: Testes de aceitação (Historias_de_Usuario.md)
 
+### US14 - Gerenciar porteiros
+
+- [x] T3.36: Consultas no Room (DAO)
+- [x] T3.37: Repositório e regras de negócio
+- [x] T3.38: ViewModel
+- [x] T3.39: Tela em Compose com validação de formulário
+- [ ] T3.40: Testes de aceitação (Historias_de_Usuario.md)
+
+### US15 - Liberar servidor não cadastrado
+
+- [x] T3.41: Consultas no Room (DAO)
+- [x] T3.42: Repositório e regras de negócio
+- [x] T3.43: ViewModel
+- [x] T3.44: Tela em Compose com validação de formulário
+- [ ] T3.45: Testes de aceitação (Historias_de_Usuario.md)
+
+### US16 - Acionar o superior
+
+- [x] T3.46: Entidade e DAO no Room
+- [x] T3.47: Repositório e regras de negócio
+- [x] T3.48: ViewModel
+- [x] T3.49: Tela em Compose com validação de formulário
+- [ ] T3.50: Testes de aceitação (Historias_de_Usuario.md)
+
+### US17 - Consultar ocorrências
+
+- [x] T3.51: Consultas no Room (DAO)
+- [x] T3.52: Repositório e regras de negócio
+- [x] T3.53: ViewModel
+- [x] T3.54: Tela em Compose com validação de formulário
+- [ ] T3.55: Testes de aceitação (Historias_de_Usuario.md)
+
+### US18 - Guardar o histórico por 2 anos
+
+- [x] T3.56: Limpeza do histórico com mais de 2 anos no repositório
+- [ ] T3.57: Testes de aceitação (Historias_de_Usuario.md)
+
 ### Testes de sistema e correção de defeitos
 
-- [ ] T3.36: Executar testes de sistema no emulador e no tablet
-- [ ] T3.37: Corrigir defeitos encontrados
-- [ ] T3.38: Registrar evidências de teste (prints)
+- [ ] T3.58: Executar testes de sistema no emulador e no tablet
+- [ ] T3.59: Corrigir defeitos encontrados
+- [ ] T3.60: Registrar evidências de teste (prints)
 
 ### Relatório de código, .apk, Checklist de Projeto e Ata final
 
-- [ ] T3.39: Gerar o .apk e o .zip do projeto
-- [ ] T3.40: Relatório de código (etapas, blocos de código, 'O que aconteceu?' e prints)
-- [ ] T3.41: Checklist de Projeto
-- [ ] T3.42: Ata da revisão final e Backlog do Produto atualizado
-- [ ] T3.43: Roteiro e ensaio da apresentação (até 10 min, com demonstração)
+- [ ] T3.61: Gerar o .apk e o .zip do projeto
+- [ ] T3.62: Relatório de código (etapas, blocos de código, 'O que aconteceu?' e prints)
+- [ ] T3.63: Checklist de Projeto
+- [ ] T3.64: Ata da revisão final e Backlog do Produto atualizado
+- [ ] T3.65: Roteiro e ensaio da apresentação (até 10 min, com demonstração)
 
 ---
 
 ## Sprint 2 (entrega em 20/11/2026, já passou)
 
-29 tarefas.
+29 tarefas, 24 feitas.
 
 ### Preparar ambiente (Android Studio, repositório) e definir arquitetura
 
@@ -127,7 +164,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.23: Tela em Compose com validação de formulário
 - [ ] T2.24: Testes de aceitação (Historias_de_Usuario.md)
 
-### US06 - Gerenciar veículos
+### US06 - Gerenciar veículos (carros e motos)
 
 - [x] T2.25: Entidade e DAO no Room
 - [x] T2.26: Repositório e regras de negócio

@@ -2,77 +2,76 @@
 
 **SPG - SmartPark Guarita**
 
-Este documento registra a entrevista com o cliente, feita por e-mail. As perguntas já estão preenchidas. As respostas, a data e os dados de envio devem ser completados quando o professor responder.
+Registro da entrevista com o cliente, feita por e-mail.
 
 ## Identificação
 
 | Campo | Valor |
 |---|---|
-| Fase da entrevista | Rodada 1, planejamento e execução (por e-mail) |
-| Data | a preencher (data de envio e de resposta) |
-| Início / término | não se aplica (troca de e-mails) |
+| Fase da entrevista | Rodada 1, execução (por e-mail) |
+| Data | a preencher (data da resposta; o e-mail do professor chegou às 09h54) |
 | Local | por e-mail |
-| Redator | a preencher |
+| Redator | Gustavo Silva Guimarães de Brito |
 | Projeto | SPG - SmartPark Guarita |
 
 ## Participantes
 
-| Participante | Presente | Área / Empresa | E-mail |
-|---|---|---|---|
-| Prof. Fabio Santos (Product Owner) | a preencher | IFSP, disciplina PDIM | fabio.santos@ifsp.edu.br |
-| Pedro Henrique Modesto Marchiotto | a preencher | Equipe SPG | a preencher |
-| Lucas Verissimo Carvalho | a preencher | Equipe SPG | a preencher |
-| Gustavo Carvalho | a preencher | Equipe SPG | a preencher |
-| Vitor Saviolli Gonsalez | a preencher | Equipe SPG | a preencher |
-| Gustavo Silva Guimarães de Brito | a preencher | Equipe SPG | a preencher |
+| Participante | Presente | Área / Empresa |
+|---|---|---|
+| Prof. Fabio Santos (Product Owner) | Sim, respondeu por e-mail | IFSP, disciplina PDIM |
+| Pedro Henrique Modesto Marchiotto | Sim, em cópia | Equipe SPG |
+| Lucas Verissimo Carvalho | Sim, em cópia | Equipe SPG |
+| Gustavo Carvalho | Sim, em cópia | Equipe SPG |
+| Vitor Saviolli Gonsalez | Sim, em cópia | Equipe SPG |
+| Gustavo Silva Guimarães de Brito | Sim, em cópia | Equipe SPG |
 
 ## Objetivo da reunião
 
-Levantar os requisitos iniciais, as necessidades e os problemas para a definição do escopo do aplicativo SmartPark Guarita: quem usa o app, o que é registrado, as regras e exceções e o que cada pessoa precisa ver.
+Levantar os requisitos iniciais do aplicativo SmartPark Guarita: quem usa, o que é cadastrado, as regras da portaria e das trocas temporárias, e a guarda dos dados.
 
 ## Assuntos
 
-Cada resposta deve ser copiada do e-mail do professor, e os detalhes devem ser descritos em um parágrafo abaixo da tabela. Enquanto não houver resposta, vale a suposição indicada em `Necessidades_do_Cliente.md`.
+As perguntas foram enviadas em um único e-mail da equipe. As respostas abaixo são as do professor, copiadas do e-mail.
 
 | Nº | Assunto/Pergunta | Resposta |
 |---|---|---|
-| 1 | Quem vai usar o app no dia a dia? Além do porteiro, do administrador e do servidor, existe outro perfil? | aguardando |
-| 2 | A portaria terá um tablet exclusivo para o app? É Android e qual o tamanho aproximado da tela? | aguardando |
-| 3 | Por qual aparelho o servidor vai usar o app: o próprio celular, um computador ou o tablet da portaria? | aguardando |
-| 4 | Quantos porteiros e quantos servidores existem, aproximadamente? Mais de um porteiro usa o mesmo tablet? | aguardando |
-| 5 | Como cada pessoa deve se identificar ao entrar no app: escolhe o perfil, usa login e senha ou outra forma? | aguardando |
-| 6 | Quais dados do servidor devem ser cadastrados (nome, matrícula, cargo, telefone, outros)? | aguardando |
-| 7 | Quais dados do veículo devem ser cadastrados (placa, modelo, cor, ano, outros)? Um servidor pode ter mais de um veículo? | aguardando |
-| 8 | Quais placas são aceitas: o formato antigo (ABC-1234), o Mercosul (ABC1D23) ou os dois? | aguardando |
-| 9 | Em cada entrada e saída, o que precisa ser registrado além de data, hora e porteiro? | aguardando |
-| 10 | Por quanto tempo o histórico de entradas e saídas deve ser guardado? | aguardando |
-| 11 | Quais são os turnos (manhã, tarde e noite) e em quais horários começam e terminam? | aguardando |
-| 12 | A solicitação de troca temporária precisa ser aprovada pelo administrador, ou vale automaticamente? | aguardando |
-| 13 | Qual é o prazo máximo de uma troca temporária? Ela pode ser renovada? | aguardando |
-| 14 | Com a troca temporária válida, o veículo habitual do servidor continua autorizado ou fica bloqueado nesse período? | aguardando |
-| 15 | O que o porteiro deve fazer quando a placa não está autorizada: negar a entrada, ligar para alguém ou liberar manualmente com justificativa? | aguardando |
-| 16 | Existem vagas exclusivas (diretores, PCD, idosos)? O app deve controlá-las? | aguardando |
-| 17 | Há limite de vagas? O app deve avisar quando lotar? | aguardando |
-| 18 | O que acontece se um veículo entra e não registra a saída? Existe horário de fechamento do câmpus? | aguardando |
-| 19 | Um veículo pode entrar com a troca temporária de um servidor ao mesmo tempo que o veículo habitual dele? | aguardando |
-| 20 | O que o porteiro precisa ver ao consultar uma placa: só "autorizado" ou "não autorizado", ou também o nome e a validade? | aguardando |
-| 21 | O que o administrador precisa ver no painel: ocupação atual, entradas e saídas por turno, ou outros indicadores? | aguardando |
-| 22 | O servidor deve ver só os próprios pedidos e veículos, ou o histórico de entradas dele também? | aguardando |
-| 23 | Algum relatório precisa ser exportado ou impresso? | aguardando |
-| 24 | Se não der tempo de fazer tudo, qual funcionalidade é a mais importante? | aguardando |
-| 25 | Existe algo que o cliente já espera que o app tenha e que não foi citado? | aguardando |
-| 26 | O app precisa funcionar sem internet? Os dados ficam só no tablet? | aguardando |
-| 27 | Há alguma norma interna do câmpus sobre o estacionamento que devemos seguir? | aguardando |
-| 28 | A apresentação final deve durar até 10 ou até 20 minutos? O enunciado cita os dois valores. | aguardando |
+| 1 | É necessário identificar qual porteiro registrou cada entrada/saída (login próprio) ou o tablet é compartilhado? | Se o porteiro usar um app, é mandatório ele se credenciar. |
+| 2 | Quais dados de servidor e de veículo são obrigatórios (nome, matrícula, placa, modelo, cor)? Motos entram no controle? | Sim, as motos entram. Os dados devem ser os mínimos necessários para o efetivo controle. |
+| 3 | Quando a placa for "não autorizada", o app só avisa ou o porteiro pode registrar a ocorrência/liberar a entrada? | Se for servidor, deve ter um cadastro (nem que seja temporário) e ser liberado. Caso contrário, o porteiro deve acionar o superior. |
+| 4 | A solicitação do servidor precisa de aprovação do Administrador ou vale direto? | Vale direto. |
+| 5 | Qual o prazo máximo de uma troca temporária? Ela pode ser pedida para data futura? | Deve ser para o dia. |
+| 6 | A troca substitui o veículo cadastrado no período ou se soma a ele? | Deve ser somando, eu posso ter 2 carros. |
+| 7 | Por quanto tempo o histórico de entradas e saídas deve ser guardado? | Pode ser durante 2 anos. |
+
+## Decisões e efeito no projeto
+
+| Resposta | O que muda no aplicativo e nos documentos |
+|---|---|
+| 1 | O porteiro precisa entrar com login e senha. O administrador cadastra os porteiros. Cada entrada e saída guarda o nome do porteiro (US13, US14) |
+| 2 | O veículo passa a ter o tipo, carro ou moto. Servidor e veículo guardam só os dados mínimos: nome e matrícula; placa, tipo, modelo e cor (US06) |
+| 3 | Placa não autorizada de servidor: o porteiro faz um cadastro temporário e libera a entrada (US15). De outra pessoa: o porteiro registra a ocorrência e aciona o superior (US16, US17) |
+| 4 | A solicitação do servidor passa a valer na hora. A aprovação pelo administrador deixa de existir (US08 removida; US09 ajustada) |
+| 5 | A troca temporária vale só para o dia, de agora até as 23h59. A equipe entendeu que não há troca para data futura |
+| 6 | A troca soma-se ao veículo cadastrado: os dois continuam autorizados no dia |
+| 7 | Entradas, saídas e ocorrências com mais de 2 anos são apagadas automaticamente (US18) |
+
+## Suposições da equipe
+
+O que não foi perguntado vira suposição da equipe e fica registrado aqui:
+
+- Os turnos do painel são manhã (6h às 12h), tarde (12h às 18h) e noite (18h às 6h).
+- O servidor usa o aplicativo no próprio tablet da portaria, escolhendo o seu nome na lista, sem login.
+- O administrador usa o aplicativo sem login. O professor só exigiu a identificação do porteiro.
+- Os dados ficam só no aparelho, sem internet nem servidor, e o app funciona sem conexão.
+- A carga inicial de servidores e veículos é feita pelo administrador, sem importar a planilha atual.
+- Não há controle de limite de vagas nem de vagas exclusivas.
 
 ## Pendências
 
 | Nº | Pendência | Responsável | Data |
 |---|---|---|---|
-| 1 | Enviar o e-mail com as perguntas ao professor | a definir | a definir |
-| 2 | Registrar as respostas nesta ata e atualizar as histórias e o backlog | a definir | a definir |
-| 3 | Se alguma resposta ficar vaga, enviar uma segunda rodada de perguntas | a definir | a definir |
+| 1 | Confirmar com o professor, se houver nova rodada, os horários dos turnos e se o administrador também deve ter login | a definir | a definir |
 
 ## Próxima reunião
 
-Aprovar o entendimento e a ata com o cliente e, se necessário, fazer uma segunda rodada de perguntas por e-mail.
+Aprovar o entendimento e a ata com o cliente, na apresentação final (04/12/2026).

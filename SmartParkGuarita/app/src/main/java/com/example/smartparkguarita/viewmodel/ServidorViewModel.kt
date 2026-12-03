@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
-import com.example.smartparkguarita.domain.Duracao
 import com.example.smartparkguarita.domain.ResultadoOperacao
+import com.example.smartparkguarita.domain.TipoVeiculo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** US09 e US10: o servidor pede uma troca temporária e acompanha os pedidos. */
+/** US09 e US10: o servidor registra uma troca temporária para o dia e acompanha os registros. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ServidorViewModel(private val repositorio: SmartParkRepository) : ViewModel() {
 
@@ -26,9 +26,9 @@ class ServidorViewModel(private val repositorio: SmartParkRepository) : ViewMode
 
     private val servidorAtual = MutableStateFlow<Long?>(null)
 
-    val solicitacoes: StateFlow<List<TrocaTemporaria>> = servidorAtual
+    val trocas: StateFlow<List<TrocaTemporaria>> = servidorAtual
         .flatMapLatest { id ->
-            if (id == null) flowOf(emptyList()) else repositorio.solicitacoesDoServidor(id)
+            if (id == null) flowOf(emptyList()) else repositorio.trocasDoServidor(id)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -43,13 +43,12 @@ class ServidorViewModel(private val repositorio: SmartParkRepository) : ViewMode
         _aviso.value = null
     }
 
-    fun solicitar(
-        servidorId: Long, placa: String, modelo: String, cor: String, motivo: String,
-        duracao: Duracao, aoConcluir: () -> Unit
+    fun registrarTroca(
+        servidorId: Long, placa: String, tipo: TipoVeiculo, modelo: String, cor: String, motivo: String,
+        aoConcluir: () -> Unit
     ) {
         viewModelScope.launch {
-            val (inicio, fim) = duracao.intervalo(System.currentTimeMillis())
-            val resultado = repositorio.solicitarTroca(servidorId, placa, modelo, cor, motivo, inicio, fim)
+            val resultado = repositorio.registrarTrocaDoDia(servidorId, placa, tipo, modelo, cor, motivo)
             _aviso.value = resultado.paraAviso()
             if (resultado is ResultadoOperacao.Sucesso) aoConcluir()
         }

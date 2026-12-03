@@ -1,13 +1,14 @@
 # Visão
 
 **SPG - SmartPark Guarita**
-Versão 0.1 (rascunho, a revisar depois da entrevista com o cliente)
+Versão 1.0, com as respostas da entrevista
 
 ## Histórico de revisões
 
 | Data | Versão | Descrição | Autor |
 |---|---|---|---|
 | 25/11/2026 | 0.1 | Versão inicial, a partir do enunciado e do TAP 0.1 | Gustavo Silva Guimarães de Brito |
+| 03/12/2026 | 1.0 | Atualização com as respostas do professor à entrevista | Gustavo Silva Guimarães de Brito |
 
 ---
 
@@ -34,9 +35,9 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Guarita / portaria | Local de controle de acesso do câmpus, onde o porteiro confere os veículos |
 | Servidor | Docente ou técnico-administrativo do câmpus que usa o estacionamento |
 | Porteiro | Pessoa que trabalha na guarita e registra entradas e saídas |
-| Administrador | Pessoa responsável por cadastros e aprovações no app |
-| Troca temporária | Autorização para um servidor entrar com outro veículo durante um período definido |
-| Turno | Período do dia (manhã, tarde ou noite) usado para medir a ocupação. Os horários serão confirmados na entrevista |
+| Administrador | Pessoa responsável pelos cadastros, pelas trocas temporárias e pelos porteiros no app |
+| Troca temporária | Autorização para um servidor entrar com outro veículo durante o dia, até 23h59, somando-se ao veículo cadastrado |
+| Turno | Período do dia (manhã, tarde ou noite) usado para medir a ocupação. Os horários são uma suposição da equipe |
 | Perfil | Papel do usuário no app: Porteiro, Administrador, Servidor/Professor ou Painel |
 | Placa | Identificação do veículo, no formato antigo (ABC-1234) ou Mercosul (ABC1D23) |
 | Product Owner (PO) | Representante do cliente no processo ágil; neste projeto, o Prof. Fabio Santos |
@@ -59,9 +60,11 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Problema | Afetados | Impacto | Necessidades (escopo) |
 |---|---|---|---|
 | Conferir uma placa na portaria é lento: é preciso abrir a planilha ou procurar numa lista impressa | Porteiro | Fila de veículos na entrada; risco de liberar ou barrar um veículo por engano | Como porteiro, eu quero digitar uma placa e ver na hora se o veículo está autorizado, de modo que eu não precise abrir planilha nem lista impressa (US01) |
-| O cadastro é rígido: o servidor que vem com outro veículo não consegue atualizá-lo com rapidez | Servidores, administração | Servidor com veículo diferente é tratado como desconhecido; o administrador precisa mexer na planilha | Como servidor, eu quero solicitar uma troca temporária informando placa, modelo, cor, motivo e período, de modo que eu entre com outro veículo sem mexer no cadastro (US09). Como administrador, eu quero cadastrar e aprovar trocas temporárias com validade (US07, US08) |
+| O cadastro é rígido: o servidor que vem com outro veículo não consegue atualizá-lo com rapidez | Servidores, administração | Servidor com veículo diferente é tratado como desconhecido; o administrador precisa mexer na planilha | Como servidor, eu quero registrar uma troca temporária para o dia informando placa, tipo, modelo, cor e motivo, de modo que eu entre com outro veículo sem mexer no cadastro (US09). A troca vale direto e soma-se ao veículo cadastrado. Como administrador, eu quero também cadastrar trocas temporárias (US07) |
 | Não há informação sobre a ocupação: ninguém sabe se o estacionamento lota em certos dias ou turnos | Administração do câmpus | Decisões sobre vagas sem dados | Como administrador, eu quero ver a ocupação atual e as entradas e saídas por turno, de modo que eu saiba quando o estacionamento lota (US11, US12) |
 | Credenciais físicas desbotam, caem ou são esquecidas | Servidores, porteiro | Veículo autorizado barrado ou identificado com dificuldade | Como porteiro, eu quero identificar o veículo pela placa, de modo que a credencial física deixe de ser necessária (US01, US02) |
+| Placa desconhecida na portaria, sem uma regra para o porteiro seguir | Porteiro, servidores | O porteiro não sabe se libera, barra ou chama alguém | Como porteiro, eu quero liberar o servidor que ainda não está cadastrado, com um cadastro temporário (US15), e acionar o superior nos demais casos (US16) |
+| Não se sabe qual porteiro registrou cada entrada e saída | Administração | Registros sem responsável | Como porteiro, eu quero entrar com o meu login e senha, de modo que cada registro fique em meu nome (US13) |
 
 ---
 
@@ -70,8 +73,8 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Nome | Responsável/Cargo | Responsabilidades |
 |---|---|---|
 | Prof. Fabio Santos | Cliente e Product Owner (IFSP, disciplina PDIM) | Responder à entrevista por e-mail e aceitar as entregas |
-| A definir na entrevista | Porteiro/vigilante | Consultar placas e registrar entradas e saídas na guarita |
-| A definir na entrevista | Administrador do câmpus | Cadastrar servidores, veículos e trocas temporárias; aprovar solicitações |
+| Porteiros e vigilantes | Portaria do câmpus | Entrar com login e senha, consultar placas, registrar entradas, saídas e ocorrências |
+| Administração do câmpus | Administrador | Cadastrar servidores, veículos, trocas temporárias e porteiros; acompanhar ocorrências e o painel |
 | Servidores e docentes | Usuários do estacionamento | Solicitar trocas temporárias quando vierem com outro veículo |
 
 ---
@@ -79,8 +82,12 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 ## 4. Restrições impostas
 
 - Aplicativo Android nativo, em Kotlin e Jetpack Compose, com persistência de dados em Room.
-- Uso previsto em um tablet Android na portaria. O aparelho do servidor será confirmado na entrevista.
+- Uso previsto em um tablet Android na portaria. O servidor usa o mesmo tablet, escolhendo o seu nome (suposição da equipe).
 - Dados guardados localmente no aparelho, sem servidor na nuvem nem sincronização.
+- O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente).
+- A troca temporária vale só para o dia e soma-se ao veículo cadastrado (exigência do cliente).
+- Motos entram no controle, e os dados cadastrados são os mínimos necessários (exigência do cliente).
+- O histórico de entradas e saídas é guardado por 2 anos (exigência do cliente).
 - Prazos fixos: Etapas 1 e 2 em 20/11, Etapa 3 em 27/11 e apresentação em 04/12/2026.
 - Equipe pequena, com dedicação parcial e sem orçamento: apenas ferramentas gratuitas.
 - Respeito à LGPD: coletar só o necessário, restringir o acesso por perfil e guardar o histórico apenas pelo tempo definido pelo cliente.
@@ -99,7 +106,7 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Indisponibilidade de integrantes por outras disciplinas | Médio | Tarefas pequenas no Quadro de Tarefas e conhecimento compartilhado do código |
 | Exposição de dados pessoais (nomes e placas) | Médio | Acesso por perfil e uso apenas de dados fictícios |
 | Crescimento do escopo (visitantes, câmeras, cancela) | Médio | Manter as exclusões do TAP e negociar mudanças com o Product Owner |
-| Demora na resposta do cliente à entrevista | Médio | Trabalhar com as suposições registradas e ajustar quando a resposta chegar |
+| Pontos não perguntados ao cliente (turnos, login do administrador) | Baixo | Registrar como suposições na Ata e confirmar na apresentação |
 
 ---
 
@@ -109,4 +116,4 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 - Projeto do Android Studio compactado (.zip) e o executável (.apk)
 - Roteiro de testes: os testes de aceitação de cada história de usuário (`Historias_de_Usuario.md`)
 - Checklist de Projeto
-- Manual de uso resumido do aplicativo, se o cliente pedir (a confirmar na entrevista)
+- Manual de uso resumido do aplicativo, se o cliente pedir

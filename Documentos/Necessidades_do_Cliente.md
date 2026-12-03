@@ -1,9 +1,9 @@
 # Necessidades do Cliente
 
 **SPG - SmartPark Guarita**
-Versão 0.1 (rascunho, a revisar depois da entrevista com o cliente)
+Versão 1.0, com as respostas da entrevista.
 
-Este documento reúne as informações e os desejos do cliente sobre o processo de controle do estacionamento. Por enquanto ele só tem o que consta no enunciado e no TAP 0.1. As respostas da entrevista ainda não chegaram e serão incluídas na seção 4.
+Este documento reúne as informações e os desejos do cliente sobre o processo de controle do estacionamento.
 
 ## 1. Cliente
 
@@ -26,31 +26,41 @@ Institutos Federais, administração do câmpus, responsável pela portaria e pe
 
 ## 4. Respostas da entrevista
 
-Ainda não há respostas. As perguntas estão em `Entrevista_Perguntas.md` e serão registradas na `Ata_Reuniao_Entrevista.md`. Quando o professor responder, esta seção resume as necessidades confirmadas.
+Respostas do professor ao e-mail da equipe (texto completo na [Ata de Reunião](Ata_Reuniao_Entrevista.md)):
 
-## 5. Suposições da equipe (a confirmar)
+| Tema | O que o cliente disse |
+|---|---|
+| Identificação do porteiro | Se o porteiro usar um app, é mandatório ele se credenciar |
+| Cadastros | As motos entram. Os dados devem ser os mínimos necessários para o efetivo controle |
+| Placa não autorizada | Se for servidor, deve ter um cadastro (nem que seja temporário) e ser liberado. Caso contrário, o porteiro deve acionar o superior |
+| Aprovação da troca | Vale direto |
+| Prazo da troca | Deve ser para o dia |
+| Troca e veículo cadastrado | A troca soma-se ao cadastrado; o servidor pode ter 2 carros |
+| Histórico | Pode ser guardado durante 2 anos |
 
-O que não for perguntado ou respondido vira suposição da equipe. Até a entrevista, valem estas:
+## 5. Suposições da equipe
 
-| Nº | Suposição | Pergunta relacionada |
-|---|---|---|
-| S1 | A portaria tem um tablet Android de uso exclusivo do aplicativo | 2 |
-| S2 | Os turnos são manhã, tarde e noite, com horários a definir | 11 |
-| S3 | A solicitação de troca temporária do servidor precisa de aprovação do administrador | 12 |
-| S4 | O servidor usa o aplicativo no próprio tablet ou em outro aparelho Android, a definir | 3 |
-| S5 | O perfil é escolhido na entrada do aplicativo, sem login e senha | 5 |
-| S6 | A carga inicial de servidores e veículos é feita pelo administrador, sem importar a planilha atual | 6, 7 |
-| S7 | Os dados ficam só no tablet, sem internet nem servidor | 26 |
-| S8 | Uma troca temporária vale por um período com início e fim, e depois expira sozinha | 13 |
+O que não foi perguntado ao cliente:
+
+| Nº | Suposição |
+|---|---|
+| S1 | A portaria tem um tablet Android de uso exclusivo do aplicativo |
+| S2 | Os turnos são manhã (6h às 12h), tarde (12h às 18h) e noite (18h às 6h) |
+| S3 | O servidor usa o aplicativo no próprio tablet da portaria, escolhendo o seu nome na lista |
+| S4 | O administrador não precisa de login, já que o cliente só exigiu a identificação do porteiro |
+| S5 | A carga inicial de servidores e veículos é feita pelo administrador, sem importar a planilha atual |
+| S6 | Os dados ficam só no aparelho, sem internet nem servidor |
 
 ## 6. Necessidades identificadas
 
 Estas necessidades alimentam o Backlog do Produto e as histórias de usuário (`Historias_de_Usuario.md`).
 
 - N1: conferir uma placa na portaria rapidamente, sem planilha nem lista impressa (D1, D4).
-- N2: registrar a entrada e a saída dos veículos, com data, hora e porteiro.
-- N3: manter o cadastro de servidores e veículos atualizado (D2).
-- N4: permitir trocas temporárias de veículo, com validade, que expiram sozinhas (D2).
-- N5: permitir que o próprio servidor solicite a troca temporária e acompanhe o pedido (D2).
-- N6: informar a ocupação do estacionamento e o movimento por turno (D3).
-- N7: proteger os dados pessoais (nome, placa, horários) conforme a LGPD.
+- N2: registrar a entrada e a saída dos veículos, com data, hora e o porteiro que atendeu.
+- N3: o porteiro se identifica com login e senha antes de usar o aplicativo.
+- N4: manter o cadastro de servidores e veículos, carros e motos, com os dados mínimos (D2).
+- N5: o servidor registra, ele mesmo, uma troca temporária de veículo para o dia, que vale direto e soma-se ao veículo cadastrado (D2).
+- N6: liberar um servidor que não está cadastrado, com cadastro temporário, e acionar o superior nos demais casos, registrando a ocorrência.
+- N7: informar a ocupação do estacionamento e o movimento por turno (D3).
+- N8: guardar o histórico de entradas e saídas por 2 anos.
+- N9: proteger os dados pessoais (nome, placa, horários) conforme a LGPD, com acesso restrito por perfil.

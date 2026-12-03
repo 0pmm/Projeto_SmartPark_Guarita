@@ -10,13 +10,15 @@ import com.example.smartparkguarita.domain.Perfil
 
 object Rotas {
     const val PERFIL = "perfil"
+    const val LOGIN_PORTEIRO = "porteiro/entrar"
     const val PORTEIRO = "porteiro"
     const val PRESENTES = "presentes"
     const val ADMINISTRADOR = "administrador"
     const val ADMIN_SERVIDORES = "administrador/servidores"
     const val ADMIN_VEICULOS = "administrador/veiculos"
     const val ADMIN_TROCAS = "administrador/trocas"
-    const val ADMIN_SOLICITACOES = "administrador/solicitacoes"
+    const val ADMIN_PORTEIROS = "administrador/porteiros"
+    const val ADMIN_OCORRENCIAS = "administrador/ocorrencias"
     const val SERVIDOR = "servidor"
     const val SERVIDOR_HOME = "servidor/{servidorId}"
     const val PAINEL = "painel"
@@ -35,7 +37,7 @@ fun SmartParkNavHost() {
                 aoEscolher = { perfil ->
                     navegacao.navigate(
                         when (perfil) {
-                            Perfil.PORTEIRO -> Rotas.PORTEIRO
+                            Perfil.PORTEIRO -> Rotas.LOGIN_PORTEIRO
                             Perfil.ADMINISTRADOR -> Rotas.ADMINISTRADOR
                             Perfil.SERVIDOR -> Rotas.SERVIDOR
                         }
@@ -44,8 +46,18 @@ fun SmartParkNavHost() {
             )
         }
 
+        composable(Rotas.LOGIN_PORTEIRO) {
+            LoginScreen(
+                aoVoltar = voltar,
+                aoEntrar = {
+                    navegacao.navigate(Rotas.PORTEIRO) {
+                        popUpTo(Rotas.LOGIN_PORTEIRO) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Rotas.PORTEIRO) {
-            PorteiroScreen(aoVoltar = voltar, aoVerPresentes = { navegacao.navigate(Rotas.PRESENTES) })
+            PorteiroScreen(aoSair = voltar, aoVerPresentes = { navegacao.navigate(Rotas.PRESENTES) })
         }
         composable(Rotas.PRESENTES) { PresentesScreen(aoVoltar = voltar) }
 
@@ -55,7 +67,8 @@ fun SmartParkNavHost() {
         composable(Rotas.ADMIN_SERVIDORES) { ServidoresScreen(aoVoltar = voltar) }
         composable(Rotas.ADMIN_VEICULOS) { VeiculosScreen(aoVoltar = voltar) }
         composable(Rotas.ADMIN_TROCAS) { TrocasScreen(aoVoltar = voltar) }
-        composable(Rotas.ADMIN_SOLICITACOES) { SolicitacoesScreen(aoVoltar = voltar) }
+        composable(Rotas.ADMIN_PORTEIROS) { PorteirosScreen(aoVoltar = voltar) }
+        composable(Rotas.ADMIN_OCORRENCIAS) { OcorrenciasScreen(aoVoltar = voltar) }
         composable(Rotas.PAINEL) { PainelScreen(aoVoltar = voltar) }
 
         composable(Rotas.SERVIDOR) {

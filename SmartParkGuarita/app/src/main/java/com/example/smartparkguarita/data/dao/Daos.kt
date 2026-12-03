@@ -5,6 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.example.smartparkguarita.data.entity.Ocorrencia
+import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
@@ -28,8 +30,8 @@ interface ServidorDao {
     @Query("SELECT * FROM servidor WHERE id = :id")
     suspend fun buscar(id: Long): Servidor?
 
-    @Query("SELECT COUNT(*) FROM servidor")
-    suspend fun quantidade(): Int
+    @Query("SELECT * FROM servidor WHERE matricula = :matricula LIMIT 1")
+    suspend fun buscarPorMatricula(matricula: String): Servidor?
 }
 
 @Dao
@@ -55,25 +57,19 @@ interface TrocaTemporariaDao {
     @Insert
     suspend fun inserir(troca: TrocaTemporaria): Long
 
-    @Update
-    suspend fun atualizar(troca: TrocaTemporaria)
+    @Delete
+    suspend fun excluir(troca: TrocaTemporaria)
 
     @Query("SELECT * FROM troca_temporaria ORDER BY inicio DESC")
     fun todas(): Flow<List<TrocaTemporaria>>
 
-    @Query("SELECT * FROM troca_temporaria WHERE status = 'PENDENTE' ORDER BY inicio")
-    fun pendentes(): Flow<List<TrocaTemporaria>>
-
     @Query("SELECT * FROM troca_temporaria WHERE servidorId = :servidorId ORDER BY inicio DESC")
     fun porServidor(servidorId: Long): Flow<List<TrocaTemporaria>>
 
-    @Query("SELECT * FROM troca_temporaria WHERE id = :id")
-    suspend fun buscar(id: Long): TrocaTemporaria?
-
-    /** Troca aprovada cuja validade inclui o instante [agora]. */
+    /** Troca cuja validade inclui o instante [agora]. */
     @Query(
         "SELECT * FROM troca_temporaria " +
-            "WHERE placa = :placa AND status = 'APROVADA' AND inicio <= :agora AND fim >= :agora " +
+            "WHERE placa = :placa AND inicio <= :agora AND fim >= :agora " +
             "ORDER BY fim DESC LIMIT 1"
     )
     suspend fun validaPara(placa: String, agora: Long): TrocaTemporaria?
@@ -95,4 +91,43 @@ interface RegistroAcessoDao {
 
     @Query("SELECT * FROM registro_acesso ORDER BY entrada DESC")
     fun todos(): Flow<List<RegistroAcesso>>
+
+    @Query("DELETE FROM registro_acesso WHERE entrada < :limite")
+    suspend fun excluirAnterioresA(limite: Long)
+}
+
+@Dao
+interface PorteiroDao {
+    @Insert
+    suspend fun inserir(porteiro: Porteiro): Long
+
+    @Update
+    suspend fun atualizar(porteiro: Porteiro)
+
+    @Delete
+    suspend fun excluir(porteiro: Porteiro)
+
+    @Query("SELECT * FROM porteiro ORDER BY nome")
+    fun todos(): Flow<List<Porteiro>>
+
+    @Query("SELECT * FROM porteiro WHERE id = :id")
+    suspend fun buscar(id: Long): Porteiro?
+
+    @Query("SELECT * FROM porteiro WHERE login = :login LIMIT 1")
+    suspend fun buscarPorLogin(login: String): Porteiro?
+
+    @Query("SELECT COUNT(*) FROM porteiro")
+    suspend fun quantidade(): Int
+}
+
+@Dao
+interface OcorrenciaDao {
+    @Insert
+    suspend fun inserir(ocorrencia: Ocorrencia): Long
+
+    @Query("SELECT * FROM ocorrencia ORDER BY instante DESC")
+    fun todas(): Flow<List<Ocorrencia>>
+
+    @Query("DELETE FROM ocorrencia WHERE instante < :limite")
+    suspend fun excluirAnterioresA(limite: Long)
 }

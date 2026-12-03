@@ -3,11 +3,13 @@ package com.example.smartparkguarita.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
+import com.example.smartparkguarita.data.entity.Ocorrencia
+import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
 import com.example.smartparkguarita.data.entity.Veiculo
-import com.example.smartparkguarita.domain.Duracao
 import com.example.smartparkguarita.domain.ResultadoOperacao
+import com.example.smartparkguarita.domain.TipoVeiculo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** US05 a US08: cadastros, trocas temporárias e avaliação de solicitações. */
+/** US05 a US07, US14 e US17: cadastros, trocas temporárias, porteiros e ocorrências. */
 class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel() {
 
     val servidores: StateFlow<List<Servidor>> = repositorio.servidores()
@@ -27,7 +29,10 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
     val trocas: StateFlow<List<TrocaTemporaria>> = repositorio.trocas()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val pendentes: StateFlow<List<TrocaTemporaria>> = repositorio.solicitacoesPendentes()
+    val porteiros: StateFlow<List<Porteiro>> = repositorio.porteiros()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val ocorrencias: StateFlow<List<Ocorrencia>> = repositorio.ocorrencias()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _aviso = MutableStateFlow<Aviso?>(null)
@@ -47,7 +52,10 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
 
     fun salvarServidor(id: Long, nome: String, matricula: String, aoConcluir: () -> Unit) =
         executar(aoConcluir) {
-            repositorio.salvarServidor(Servidor(id = id, nome = nome.trim(), matricula = matricula.trim()))
+            val temporario = servidores.value.firstOrNull { it.id == id }?.temporario ?: false
+            repositorio.salvarServidor(
+                Servidor(id = id, nome = nome.trim(), matricula = matricula.trim(), temporario = temporario)
+            )
         }
 
     fun excluirServidor(servidor: Servidor) = executar {
@@ -56,13 +64,14 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
     }
 
     fun salvarVeiculo(
-        id: Long, placa: String, modelo: String, cor: String, servidorId: Long?, aoConcluir: () -> Unit
+        id: Long, placa: String, tipo: TipoVeiculo, modelo: String, cor: String, servidorId: Long?,
+        aoConcluir: () -> Unit
     ) = executar(aoConcluir) {
         if (servidorId == null) {
             ResultadoOperacao.Erro("Escolha o servidor dono do veículo")
         } else {
             repositorio.salvarVeiculo(
-                Veiculo(id = id, placa = placa, modelo = modelo.trim(), cor = cor.trim(), servidorId = servidorId)
+                Veiculo(id = id, placa = placa, tipo = tipo, modelo = modelo.trim(), cor = cor.trim(), servidorId = servidorId)
             )
         }
     }
@@ -73,18 +82,26 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
     }
 
     fun cadastrarTroca(
-        servidorId: Long?, placa: String, modelo: String, cor: String, motivo: String,
-        duracao: Duracao, aoConcluir: () -> Unit
+        servidorId: Long?, placa: String, tipo: TipoVeiculo, modelo: String, cor: String, motivo: String,
+        aoConcluir: () -> Unit
     ) = executar(aoConcluir) {
         if (servidorId == null) {
             ResultadoOperacao.Erro("Escolha o servidor")
         } else {
-            val (inicio, fim) = duracao.intervalo(System.currentTimeMillis())
-            repositorio.cadastrarTroca(servidorId, placa, modelo, cor, motivo, inicio, fim)
+            repositorio.registrarTrocaDoDia(servidorId, placa, tipo, modelo, cor, motivo)
         }
     }
 
-    fun avaliar(id: Long, aprovar: Boolean) = executar {
-        repositorio.avaliarSolicitacao(id, aprovar)
+    fun excluirTroca(troca: TrocaTemporaria) = executar {
+        repositorio.excluirTroca(troca)
+        ResultadoOperacao.Sucesso("Troca temporária excluída")
+    }
+
+    fun salvarPorteiro(id: Long, nome: String, login: String, senha: String, aoConcluir: () -> Unit) =
+        executar(aoConcluir) { repositorio.salvarPorteiro(id, nome, login, senha) }
+
+    fun excluirPorteiro(porteiro: Porteiro) = executar {
+        repositorio.excluirPorteiro(porteiro)
+        ResultadoOperacao.Sucesso("Porteiro excluído")
     }
 }

@@ -1,6 +1,9 @@
 package com.example.smartparkguarita.data
 
 import android.database.sqlite.SQLiteConstraintException
+import androidx.room.withTransaction
+import com.example.smartparkguarita.data.entity.Ocorrencia
+import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
@@ -9,16 +12,20 @@ import com.example.smartparkguarita.domain.MovimentoTurno
 import com.example.smartparkguarita.domain.Placa
 import com.example.smartparkguarita.domain.ResultadoConsulta
 import com.example.smartparkguarita.domain.ResultadoOperacao
-import com.example.smartparkguarita.domain.StatusSolicitacao
+import com.example.smartparkguarita.domain.Senha
+import com.example.smartparkguarita.domain.TipoVeiculo
 import com.example.smartparkguarita.domain.Turno
+import com.example.smartparkguarita.domain.Validade
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class SmartParkRepository(db: AppDatabase) {
+class SmartParkRepository(private val db: AppDatabase) {
     private val servidorDao = db.servidorDao()
     private val veiculoDao = db.veiculoDao()
     private val trocaDao = db.trocaTemporariaDao()
     private val registroDao = db.registroAcessoDao()
+    private val porteiroDao = db.porteiroDao()
+    private val ocorrenciaDao = db.ocorrenciaDao()
 
     fun servidores(): Flow<List<Servidor>> = servidorDao.todos()
 
@@ -26,9 +33,11 @@ class SmartParkRepository(db: AppDatabase) {
 
     fun trocas(): Flow<List<TrocaTemporaria>> = trocaDao.todas()
 
-    fun solicitacoesPendentes(): Flow<List<TrocaTemporaria>> = trocaDao.pendentes()
+    fun trocasDoServidor(servidorId: Long): Flow<List<TrocaTemporaria>> = trocaDao.porServidor(servidorId)
 
-    fun solicitacoesDoServidor(servidorId: Long): Flow<List<TrocaTemporaria>> = trocaDao.porServidor(servidorId)
+    fun porteiros(): Flow<List<Porteiro>> = porteiroDao.todos()
+
+    fun ocorrencias(): Flow<List<Ocorrencia>> = ocorrenciaDao.todas()
 
     fun presentes(): Flow<List<RegistroAcesso>> = registroDao.presentes()
 
@@ -44,9 +53,15 @@ class SmartParkRepository(db: AppDatabase) {
         }
     }
 
+    /** Devolve o porteiro se o login e a senha conferem, ou nulo se não. */
+    suspend fun entrar(login: String, senha: String): Porteiro? {
+        val porteiro = porteiroDao.buscarPorLogin(login.trim().lowercase()) ?: return null
+        return porteiro.takeIf { Senha.confere(senha, it.sal, it.senhaHash) }
+    }
+
     /**
-     * Regra de autorização: vale a troca temporária aprovada e dentro da validade;
-     * senão, vale o veículo cadastrado; senão, a placa não é autorizada.
+     * Regra de autorização: vale a troca temporária do dia; senão, vale o veículo cadastrado;
+     * senão, a placa não é autorizada. A troca soma-se ao veículo cadastrado, não o substitui.
      */
     suspend fun consultarPlaca(textoPlaca: String, agora: Long = System.currentTimeMillis()): ResultadoConsulta {
         if (!Placa.valida(textoPlaca)) return ResultadoConsulta.PlacaInvalida
@@ -94,11 +109,53 @@ class SmartParkRepository(db: AppDatabase) {
         return ResultadoOperacao.Sucesso("Saída registrada: $placa")
     }
 
+    /**
+     * Placa não autorizada de um servidor: o porteiro faz um cadastro temporário dele (se a matrícula
+     * ainda não existe), registra a autorização do dia para o veículo e já registra a entrada.
+     */
+    suspend fun liberarServidor(
+        textoPlaca: String, nome: String, matricula: String, tipo: TipoVeiculo,
+        modelo: String, cor: String, motivo: String, porteiro: String,
+        agora: Long = System.currentTimeMillis()
+    ): ResultadoOperacao {
+        if (nome.isBlank()) return ResultadoOperacao.Erro("Informe o nome do servidor")
+        if (matricula.isBlank()) return ResultadoOperacao.Erro("Informe a matrícula")
+        validarVeiculoDaTroca(textoPlaca, modelo, cor, motivo)?.let { return ResultadoOperacao.Erro(it) }
+        return db.withTransaction {
+            val existente = servidorDao.buscarPorMatricula(matricula.trim())
+            val servidorId = existente?.id
+                ?: servidorDao.inserir(Servidor(nome = nome.trim(), matricula = matricula.trim(), temporario = true))
+            inserirTroca(servidorId, textoPlaca, tipo, modelo, cor, motivo, agora)
+            registrarEntrada(textoPlaca, porteiro, agora)
+        }
+    }
+
+    /** Placa não autorizada que não é de servidor: registra a ocorrência e o porteiro aciona o superior. */
+    suspend fun acionarSuperior(
+        textoPlaca: String,
+        porteiro: String,
+        agora: Long = System.currentTimeMillis()
+    ): ResultadoOperacao {
+        if (!Placa.valida(textoPlaca)) return ResultadoOperacao.Erro("Placa inválida")
+        val placa = Placa.normalizar(textoPlaca)
+        ocorrenciaDao.inserir(
+            Ocorrencia(
+                placa = placa, instante = agora, porteiro = porteiro,
+                descricao = "Veículo não autorizado e sem vínculo com servidor. Superior acionado."
+            )
+        )
+        return ResultadoOperacao.Sucesso("Ocorrência registrada para $placa. Acione o seu superior.")
+    }
+
     suspend fun salvarServidor(servidor: Servidor): ResultadoOperacao {
         if (servidor.nome.isBlank()) return ResultadoOperacao.Erro("Informe o nome do servidor")
         if (servidor.matricula.isBlank()) return ResultadoOperacao.Erro("Informe a matrícula")
-        if (servidor.id == 0L) servidorDao.inserir(servidor) else servidorDao.atualizar(servidor)
-        return ResultadoOperacao.Sucesso("Servidor salvo")
+        return try {
+            if (servidor.id == 0L) servidorDao.inserir(servidor) else servidorDao.atualizar(servidor)
+            ResultadoOperacao.Sucesso("Servidor salvo")
+        } catch (e: SQLiteConstraintException) {
+            ResultadoOperacao.Erro("Já existe um servidor com essa matrícula")
+        }
     }
 
     suspend fun excluirServidor(servidor: Servidor) = servidorDao.excluir(servidor)
@@ -117,59 +174,79 @@ class SmartParkRepository(db: AppDatabase) {
 
     suspend fun excluirVeiculo(veiculo: Veiculo) = veiculoDao.excluir(veiculo)
 
-    /** Cadastro feito pelo administrador: já nasce aprovado. */
-    suspend fun cadastrarTroca(
-        servidorId: Long, placa: String, modelo: String, cor: String, motivo: String, inicio: Long, fim: Long
-    ): ResultadoOperacao =
-        criarTroca(servidorId, placa, modelo, cor, motivo, inicio, fim, StatusSolicitacao.APROVADA)
-
-    /** Solicitação feita pelo servidor: nasce pendente, à espera do administrador. */
-    suspend fun solicitarTroca(
-        servidorId: Long, placa: String, modelo: String, cor: String, motivo: String, inicio: Long, fim: Long
-    ): ResultadoOperacao =
-        criarTroca(servidorId, placa, modelo, cor, motivo, inicio, fim, StatusSolicitacao.PENDENTE)
-
-    suspend fun avaliarSolicitacao(id: Long, aprovar: Boolean): ResultadoOperacao {
-        val troca = trocaDao.buscar(id) ?: return ResultadoOperacao.Erro("Solicitação não encontrada")
-        if (troca.status != StatusSolicitacao.PENDENTE) return ResultadoOperacao.Erro("Solicitação já decidida")
-        val novoStatus = if (aprovar) StatusSolicitacao.APROVADA else StatusSolicitacao.RECUSADA
-        trocaDao.atualizar(troca.copy(status = novoStatus))
-        return ResultadoOperacao.Sucesso(if (aprovar) "Solicitação aprovada" else "Solicitação recusada")
+    /**
+     * Troca temporária do dia, usada pelo administrador e pelo servidor. Vale direto, sem aprovação,
+     * de agora até as 23h59 do mesmo dia.
+     */
+    suspend fun registrarTrocaDoDia(
+        servidorId: Long, placa: String, tipo: TipoVeiculo, modelo: String, cor: String, motivo: String,
+        agora: Long = System.currentTimeMillis()
+    ): ResultadoOperacao {
+        validarVeiculoDaTroca(placa, modelo, cor, motivo)?.let { return ResultadoOperacao.Erro(it) }
+        if (servidorDao.buscar(servidorId) == null) return ResultadoOperacao.Erro("Servidor não encontrado")
+        inserirTroca(servidorId, placa, tipo, modelo, cor, motivo, agora)
+        return ResultadoOperacao.Sucesso("Troca temporária registrada: vale hoje, até 23h59")
     }
 
-    private suspend fun criarTroca(
-        servidorId: Long, placa: String, modelo: String, cor: String, motivo: String,
-        inicio: Long, fim: Long, status: StatusSolicitacao
-    ): ResultadoOperacao {
-        if (!Placa.valida(placa)) return ResultadoOperacao.Erro("Placa inválida")
-        if (modelo.isBlank() || cor.isBlank()) return ResultadoOperacao.Erro("Informe modelo e cor")
-        if (motivo.isBlank()) return ResultadoOperacao.Erro("Informe o motivo")
-        if (fim < inicio) return ResultadoOperacao.Erro("O fim da validade não pode ser anterior ao início")
-        if (servidorDao.buscar(servidorId) == null) return ResultadoOperacao.Erro("Servidor não encontrado")
+    suspend fun excluirTroca(troca: TrocaTemporaria) = trocaDao.excluir(troca)
+
+    suspend fun salvarPorteiro(id: Long, nome: String, login: String, senha: String): ResultadoOperacao {
+        val loginAjustado = login.trim().lowercase()
+        if (nome.isBlank()) return ResultadoOperacao.Erro("Informe o nome do porteiro")
+        if (loginAjustado.length < 3) return ResultadoOperacao.Erro("O login precisa ter pelo menos 3 caracteres")
+        val atual = if (id == 0L) null else porteiroDao.buscar(id)
+        val novaSenha = senha.isNotEmpty()
+        if (!novaSenha && atual == null) return ResultadoOperacao.Erro("Informe uma senha")
+        if (novaSenha && senha.length < 4) return ResultadoOperacao.Erro("A senha precisa ter pelo menos 4 caracteres")
+
+        val sal = if (novaSenha) Senha.novoSal() else atual?.sal.orEmpty()
+        val hash = if (novaSenha) Senha.calcular(senha, sal) else atual?.senhaHash.orEmpty()
+        val porteiro = Porteiro(id = atual?.id ?: 0L, nome = nome.trim(), login = loginAjustado, sal = sal, senhaHash = hash)
+        return try {
+            if (atual == null) porteiroDao.inserir(porteiro) else porteiroDao.atualizar(porteiro)
+            ResultadoOperacao.Sucesso("Porteiro salvo")
+        } catch (e: SQLiteConstraintException) {
+            ResultadoOperacao.Erro("Já existe um porteiro com esse login")
+        }
+    }
+
+    suspend fun excluirPorteiro(porteiro: Porteiro) = porteiroDao.excluir(porteiro)
+
+    /** O histórico de entradas, saídas e ocorrências é guardado por 2 anos (resposta do professor). */
+    suspend fun apagarHistoricoAntigo(agora: Long = System.currentTimeMillis()) {
+        val limite = Validade.limiteDoHistorico(agora)
+        registroDao.excluirAnterioresA(limite)
+        ocorrenciaDao.excluirAnterioresA(limite)
+    }
+
+    private fun validarVeiculoDaTroca(placa: String, modelo: String, cor: String, motivo: String): String? = when {
+        !Placa.valida(placa) -> "Placa inválida"
+        modelo.isBlank() || cor.isBlank() -> "Informe modelo e cor"
+        motivo.isBlank() -> "Informe o motivo"
+        else -> null
+    }
+
+    private suspend fun inserirTroca(
+        servidorId: Long, placa: String, tipo: TipoVeiculo, modelo: String, cor: String, motivo: String, agora: Long
+    ) {
         trocaDao.inserir(
             TrocaTemporaria(
-                servidorId = servidorId, placa = Placa.normalizar(placa), modelo = modelo.trim(),
-                cor = cor.trim(), motivo = motivo.trim(), inicio = inicio, fim = fim, status = status
+                servidorId = servidorId, placa = Placa.normalizar(placa), tipo = tipo, modelo = modelo.trim(),
+                cor = cor.trim(), motivo = motivo.trim(), inicio = agora, fim = Validade.fimDoDia(agora)
             )
         )
-        val mensagem = if (status == StatusSolicitacao.APROVADA) "Troca temporária cadastrada" else "Solicitação enviada"
-        return ResultadoOperacao.Sucesso(mensagem)
     }
 
     /** Cria dados fictícios na primeira execução, para testes e para a demonstração. */
-    suspend fun popularDadosDeExemplo(agora: Long = System.currentTimeMillis()) {
-        if (servidorDao.quantidade() > 0) return
+    suspend fun popularDadosDeExemplo() {
+        if (porteiroDao.quantidade() > 0) return
         val professor = servidorDao.inserir(Servidor(nome = "Prof. Exemplo Silva", matricula = "2020001"))
         val servidor = servidorDao.inserir(Servidor(nome = "Servidor Teste Souza", matricula = "2020002"))
         veiculoDao.inserir(Veiculo(placa = "ABC1D23", modelo = "Gol", cor = "Branco", servidorId = professor))
         veiculoDao.inserir(Veiculo(placa = "XYZ9K88", modelo = "Civic", cor = "Preto", servidorId = servidor))
-        // Troca temporária de exemplo (carro da esposa), válida por 7 dias a partir da primeira execução.
-        trocaDao.inserir(
-            TrocaTemporaria(
-                servidorId = professor, placa = "BRA2E19", modelo = "Onix", cor = "Prata",
-                motivo = "Carro da esposa", inicio = agora, fim = agora + 7L * 24 * 60 * 60 * 1000,
-                status = StatusSolicitacao.APROVADA
-            )
+        veiculoDao.inserir(
+            Veiculo(placa = "MTO1A23", tipo = TipoVeiculo.MOTO, modelo = "CG 160", cor = "Vermelha", servidorId = servidor)
         )
+        salvarPorteiro(id = 0, nome = "Porteiro Exemplo", login = "porteiro", senha = "1234")
     }
 }

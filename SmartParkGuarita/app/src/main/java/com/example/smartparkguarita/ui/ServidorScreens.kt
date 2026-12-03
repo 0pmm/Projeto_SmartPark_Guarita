@@ -30,7 +30,7 @@ fun ServidorEscolherScreen(
     val servidores by viewModel.servidores.collectAsState()
     TelaBase(titulo = "Quem é você?", aoVoltar = aoVoltar) {
         Text(
-            "Escolha o seu nome para fazer e acompanhar pedidos de troca temporária.",
+            "Escolha o seu nome para registrar e acompanhar trocas temporárias de veículo.",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (servidores.isEmpty()) {
@@ -46,7 +46,7 @@ fun ServidorEscolherScreen(
     }
 }
 
-/** US09 e US10: pedir uma troca temporária e acompanhar o andamento. */
+/** US09 e US10: registrar uma troca temporária para o dia, que vale direto, e acompanhar os registros. */
 @Composable
 fun ServidorHomeScreen(
     servidorId: Long,
@@ -55,28 +55,33 @@ fun ServidorHomeScreen(
 ) {
     LaunchedEffect(servidorId) { viewModel.selecionar(servidorId) }
     val servidores by viewModel.servidores.collectAsState()
-    val solicitacoes by viewModel.solicitacoes.collectAsState()
+    val trocas by viewModel.trocas.collectAsState()
     val aviso by viewModel.aviso.collectAsState()
     val servidor = servidores.firstOrNull { it.id == servidorId }
     var nova by remember { mutableStateOf(false) }
 
     TelaBase(titulo = "Servidor/Professor", aoVoltar = aoVoltar, rolavel = false) {
         Text("Olá, ${servidor?.nome ?: "servidor"}", style = MaterialTheme.typography.titleLarge)
+        Text(
+            "Está vindo com outro veículo hoje? Registre aqui. A autorização vale só hoje, até 23h59, " +
+                "e soma-se ao seu veículo cadastrado.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Button(
             onClick = { viewModel.limparAviso(); nova = true },
             enabled = servidor != null,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Nova solicitação de troca temporária")
+            Text("Registrar troca temporária")
         }
         if (!nova) AvisoTexto(aviso)
-        Text("Meus pedidos", style = MaterialTheme.typography.titleMedium)
-        if (solicitacoes.isEmpty()) EstadoVazio("Você ainda não fez nenhum pedido.")
+        Text("Meus registros", style = MaterialTheme.typography.titleMedium)
+        if (trocas.isEmpty()) EstadoVazio("Você ainda não registrou nenhuma troca.")
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(solicitacoes, key = { it.id }) { troca ->
+            items(trocas, key = { it.id }) { troca ->
                 CartaoTroca(troca = troca, nomeServidor = null)
             }
         }
@@ -84,12 +89,12 @@ fun ServidorHomeScreen(
 
     if (nova && servidor != null) {
         FormularioTroca(
-            titulo = "Nova solicitação",
+            titulo = "Registrar troca temporária",
             servidores = emptyList(),
             servidorFixo = servidor,
             aviso = aviso,
-            aoSalvar = { _, placa, modelo, cor, motivo, duracao ->
-                viewModel.solicitar(servidor.id, placa, modelo, cor, motivo, duracao) { nova = false }
+            aoSalvar = { _, placa, tipo, modelo, cor, motivo ->
+                viewModel.registrarTroca(servidor.id, placa, tipo, modelo, cor, motivo) { nova = false }
             },
             aoCancelar = { nova = false }
         )

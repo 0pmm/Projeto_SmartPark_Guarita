@@ -6,10 +6,9 @@ Projeto final de Programação de Dispositivos Móveis (PDIM), BCC, IFSP, 2026-2
 
 ## Perfis
 
-- **Porteiro:** busca a placa (autorizado, não autorizado ou troca temporária válida), registra entrada e saída e vê os veículos presentes.
-- **Administrador:** cadastra servidores, veículos e trocas temporárias, e aprova ou recusa solicitações.
-- **Servidor/Professor:** solicita uma troca temporária de veículo e acompanha o pedido.
-- **Painel:** mostra a ocupação e as entradas e saídas por turno.
+- **Porteiro:** entra com login e senha, consulta a placa (autorizado, não autorizado ou troca temporária do dia), registra entrada e saída, vê os veículos presentes, libera o servidor não cadastrado ou aciona o superior.
+- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e porteiros, e acompanha as ocorrências e o painel de ocupação por turno.
+- **Servidor/Professor:** registra uma troca temporária para o dia, que vale direto e soma-se ao veículo cadastrado, e acompanha os registros.
 
 ## Tecnologias
 
@@ -68,13 +67,14 @@ O aplicativo Android está em [`SmartParkGuarita/`](SmartParkGuarita/), organiza
 - `viewmodel/`: ViewModels de cada perfil e do painel.
 - `ui/`: telas em Jetpack Compose, tema e navegação.
 
-Os quatro perfis estão implementados (histórias US01 a US12): porteiro, administrador, servidor/professor e painel. Todos os dados ficam no próprio aparelho, sem servidor. Falta registrar os testes de aceitação de cada história e revisar o que o professor responder na entrevista. Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
+Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Falta executar e registrar os testes de aceitação de cada história. Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
 
 ## Como rodar
 
 1. Abra a pasta `SmartParkGuarita/` no Android Studio e espere o Gradle sincronizar.
 2. Escolha um emulador ou um tablet Android (API 26 ou superior, com a depuração USB ligada) e clique em Run.
-3. Na primeira execução o app cria dados fictícios. Para testar, na tela do porteiro use `ABC1D23` (veículo cadastrado), `BRA2E19` (troca temporária de exemplo, válida por 7 dias) e `AAA0000` (não autorizado).
-4. Para testar o fluxo da troca temporária: no perfil Servidor/Professor, faça uma solicitação; no perfil Administrador, aprove em Solicitações; no perfil Porteiro, consulte a placa pedida.
+3. Na primeira execução o app cria dados fictícios. O porteiro de exemplo entra com o login `porteiro` e a senha `1234`. Na tela do porteiro, use `ABC1D23` (carro cadastrado), `MTO1A23` (moto cadastrada) e `AAA0000` (não autorizado).
+4. Troca temporária: no perfil Servidor/Professor, escolha um servidor e registre uma placa nova (por exemplo `BRA2E19`); no perfil Porteiro, consulte essa placa e veja "Autorizado - troca temporária". Ela vale direto, só até 23h59 do dia.
+5. Placa não autorizada: no perfil Porteiro, consulte `AAA0000` e use "É servidor: cadastrar e liberar" ou "Não é servidor: acionar o superior". A ocorrência aparece no perfil Administrador, em Ocorrências.
 
 Testes unitários: `./gradlew :app:testDebugUnitTest` dentro da pasta `SmartParkGuarita/`.

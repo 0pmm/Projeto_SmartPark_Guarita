@@ -1,7 +1,7 @@
 # Termo de Abertura do Projeto (TAP)
 
 **SPG - SmartPark Guarita**
-Versão 1 (rascunho, a revisar depois da entrevista com o cliente)
+Versão 1.1, com as respostas da entrevista
 
 ## Histórico de revisões
 
@@ -9,6 +9,7 @@ Versão 1 (rascunho, a revisar depois da entrevista com o cliente)
 |---|---|---|---|
 | 15/11/2026 | 0.1 | Versão inicial: integrantes da equipe e breve descrição da solução | Equipe SmartPark Guarita |
 | 25/11/2026 | 1.0 (rascunho) | Inclusão de um integrante na equipe, ajuste de papéis, riscos e premissas, correção das datas de início e remoção da referência a temas numerados que não constam no enunciado. Escopo a confirmar na entrevista | Gustavo Silva Guimarães de Brito |
+| 03/12/2026 | 1.1 | Escopo atualizado com as respostas do professor: login do porteiro, motos, liberação de servidor e ocorrência, troca direta e só para o dia, histórico de 2 anos | Gustavo Silva Guimarães de Brito |
 
 ---
 
@@ -26,15 +27,15 @@ Este documento oficializa a abertura do projeto SmartPark Guarita (SPG), desenvo
 
 Desenvolver o SmartPark Guarita, um aplicativo Android para o tablet da portaria que substitui a planilha compartilhada e as credenciais físicas no controle do estacionamento do câmpus. O app reúne quatro perfis:
 
-- **Porteiro:** consulta a placa e registra a entrada e a saída do veículo.
-- **Administrador:** cadastra servidores, veículos e trocas temporárias com data de validade, e aprova as solicitações dos servidores.
-- **Servidor/Professor:** solicita uma alteração temporária quando vier com outro veículo.
+- **Porteiro:** entra com login e senha, consulta a placa, registra a entrada e a saída do veículo, libera o servidor não cadastrado ou aciona o superior.
+- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e porteiros, e acompanha as ocorrências.
+- **Servidor/Professor:** registra a troca temporária quando vier com outro veículo no dia. A troca vale direto.
 - **Painel:** mostra a ocupação do estacionamento por turno.
 
 Com isso, o projeto pretende:
 
 - tornar a conferência de uma placa rápida, sem planilha ou lista impressa;
-- permitir que o servidor peça uma troca temporária e que ela expire sozinha ao fim do período;
+- permitir que o servidor registre uma troca temporária para o dia e que ela expire sozinha;
 - dar à administração números sobre a lotação por turno e o uso das vagas;
 - aplicar os conteúdos da disciplina: Kotlin, Jetpack Compose, persistência com Room, validação de formulários, coleções, orientação a objetos e tratamento de exceções.
 
@@ -45,9 +46,9 @@ Institutos Federais, administração do câmpus, responsável pela portaria e pe
 ## 4. Premissas
 
 - A portaria dispõe de um tablet Android para uso exclusivo do aplicativo.
-- O Product Owner responderá às perguntas da entrevista por e-mail; o que não for perguntado será registrado como suposição da equipe.
-- Os turnos (manhã, tarde e noite) e seus horários serão confirmados na entrevista.
-- Se a solicitação do servidor precisa de aprovação do administrador, e por qual aparelho ele acessa o app, será confirmado na entrevista.
+- O Product Owner respondeu à entrevista por e-mail; o que não foi perguntado está registrado como suposição da equipe na Ata de Reunião.
+- Os turnos (manhã, tarde e noite) e seus horários não foram perguntados ao cliente; a equipe adota horários provisórios.
+- O servidor usa o aplicativo no mesmo tablet da portaria, escolhendo o seu nome (suposição da equipe).
 - A carga inicial de servidores e veículos é feita pelo perfil Administrador; nos testes e na demonstração serão usados apenas dados fictícios.
 - Todos os integrantes têm acesso ao Android Studio e ao Moodle durante o projeto.
 
@@ -57,6 +58,10 @@ Institutos Federais, administração do câmpus, responsável pela portaria e pe
 - Tecnologia obrigatória: Android Studio, Kotlin, Jetpack Compose e persistência de dados (Room).
 - Equipe de cinco integrantes com dedicação parcial e sem orçamento: apenas ferramentas gratuitas.
 - Processo SpinOff, com os documentos feitos a partir dos modelos do site.
+- O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente).
+- A troca temporária vale só para o dia e soma-se ao veículo cadastrado.
+- O histórico de entradas e saídas é guardado por 2 anos.
+- Motos entram no controle, e os dados cadastrados são os mínimos necessários.
 
 ### 5.1. Requisitos regulamentares e estatutários
 
@@ -66,11 +71,11 @@ O aplicativo trata dados pessoais (nome do servidor, placa e dados do veículo, 
 
 **Requisitos do negócio:** controlar quais veículos podem entrar no câmpus, registrar entradas e saídas, manter o cadastro atualizado mesmo com trocas temporárias e informar a ocupação do estacionamento por turno.
 
-**Funcionalidades identificadas (a confirmar na entrevista):**
+**Funcionalidades (confirmadas na entrevista):**
 
-- **Porteiro:** busca por placa com resultado imediato (autorizado, não autorizado ou troca temporária válida); registro de entrada e saída com data, hora e porteiro; lista de veículos presentes.
-- **Administrador:** cadastro, edição e exclusão de servidores e veículos, com validação de formulários; cadastro de trocas temporárias com início e fim de validade; aprovação ou recusa das solicitações dos servidores.
-- **Servidor/Professor:** solicitação de alteração temporária informando placa, modelo, cor, motivo e período; acompanhamento do pedido (pendente, aprovado ou recusado).
+- **Porteiro:** login com senha; busca por placa com resultado imediato (autorizado, não autorizado ou troca temporária válida); registro de entrada e saída com data, hora e o nome do porteiro; lista de veículos presentes; liberação do servidor não cadastrado, com cadastro temporário; ocorrência e aviso ao superior quando a placa não é de servidor.
+- **Administrador:** cadastro, edição e exclusão de servidores, veículos (carros e motos) e porteiros, com validação de formulários; cadastro de trocas temporárias para o dia; consulta das ocorrências e do painel.
+- **Servidor/Professor:** registro de troca temporária informando placa, tipo, modelo, cor e motivo, que vale direto até 23h59 do dia; acompanhamento dos registros (ativa ou expirada).
 - **Painel:** ocupação atual e entradas e saídas por turno.
 
 **Arquitetura candidata:** aplicativo Android nativo em Kotlin com interface em Jetpack Compose, organizado em camadas (telas, ViewModel e repositório) e persistência local com Room (SQLite) no próprio tablet. O perfil é escolhido na entrada do app. Detalhes em `Modelo_Arquitetura.md`.
@@ -100,7 +105,7 @@ O aplicativo trata dados pessoais (nome do servidor, placa e dados do veículo, 
 | Nome | Função/Papel | Área | Contato |
 |---|---|---|---|
 | Prof. Fabio Santos | Cliente e Product Owner | IFSP, disciplina PDIM (BCC) | fabio.santos@ifsp.edu.br |
-| A definir na entrevista | Usuário-chave: porteiro/vigilante | Portaria/guarita do câmpus | Via Product Owner |
+| Porteiros do câmpus | Usuário-chave: porteiro/vigilante | Portaria/guarita do câmpus | Via Product Owner |
 
 ### 7.3. Infraestrutura
 
@@ -130,4 +135,4 @@ Sem custo financeiro: Android Studio, Kotlin, Jetpack Compose, Room e as demais 
 
 ## 11. Observações
 
-O SmartPark Guarita reúne, em um único aplicativo com perfis (Porteiro, Administrador, Servidor/Professor e Painel), o controle de acesso na portaria, o cadastro com trocas temporárias e o monitoramento da ocupação. O TAP 0.1 citava "temas 1, 2 e 4 sugeridos para o projeto", mas o enunciado consultado não traz temas numerados; a equipe deve confirmar esse ponto com o professor. Esta é a versão 1 do termo, ainda em rascunho: escopo, papéis e funcionalidades serão confirmados depois da entrevista com o cliente.
+O SmartPark Guarita reúne, em um único aplicativo com perfis (Porteiro, Administrador, Servidor/Professor e Painel), o controle de acesso na portaria, o cadastro com trocas temporárias e o monitoramento da ocupação. O TAP 0.1 citava "temas 1, 2 e 4 sugeridos para o projeto", mas o enunciado consultado não traz temas numerados; a equipe deve confirmar esse ponto com o professor. Esta é a versão 1.1 do termo, atualizada com as respostas do cliente à entrevista.

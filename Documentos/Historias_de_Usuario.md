@@ -25,7 +25,7 @@ Versão 1.0, com as respostas da entrevista. Formato do template SpinOff: descri
 | US17 | Administrador | Consultar ocorrências | Baixa | Implementada |
 | US18 | Sistema | Guardar o histórico por 2 anos | Média | Implementada |
 
-"Implementada" quer dizer que a funcionalidade existe no app. Os testes de aceitação de cada história ainda precisam ser executados e registrados com prints.
+"Implementada" quer dizer que a funcionalidade existe no app e que os testes automáticos de aceitação dela passaram. O resultado de cada caso está em [Testes_de_Aceitacao.md](Testes_de_Aceitacao.md), junto com o roteiro dos testes de tela no tablet.
 
 ---
 

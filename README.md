@@ -49,6 +49,8 @@ Tudo está em [`Documentos/`](Documentos/), organizado por artefato do SpinOff.
 | Modelo de Casos de Uso | [Modelo_Casos_de_Uso.md](Documentos/Modelo_Casos_de_Uso.md) |
 | Protótipo | [Prototipo.md](Documentos/Prototipo.md) |
 | Modelo de Arquitetura | [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md) |
+| Testes de aceitação | [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md) |
+| Roteiro da apresentação | [Roteiro_da_Apresentacao.md](Documentos/Roteiro_da_Apresentacao.md) |
 | Checklist de Projeto | [Checklist_de_Projeto.md](Documentos/Checklist_de_Projeto.md) |
 | Issues, labels e milestones | [Issues_GitHub.md](Documentos/Issues_GitHub.md) |
 
@@ -67,7 +69,7 @@ O aplicativo Android está em [`SmartParkGuarita/`](SmartParkGuarita/), organiza
 - `viewmodel/`: ViewModels de cada perfil e do painel.
 - `ui/`: telas em Jetpack Compose, tema e navegação.
 
-Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Falta executar e registrar os testes de aceitação de cada história. Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
+Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Os 55 testes de aceitação e os 15 unitários passam; o relatório está em [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md). Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
 
 ## Como rodar
 

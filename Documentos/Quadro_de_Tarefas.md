@@ -10,7 +10,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 ## Sprint 3 (entrega em 27/11/2026)
 
-65 tarefas, 45 feitas.
+65 tarefas, 57 feitas.
 
 ### US04 - Ver veículos presentes
 
@@ -18,7 +18,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.02: Repositório e regras de negócio
 - [x] T3.03: ViewModel
 - [x] T3.04: Tela em Compose com validação de formulário
-- [ ] T3.05: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.05: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US07 - Cadastrar troca temporária
 
@@ -26,7 +26,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.07: Repositório e regras de negócio
 - [x] T3.08: ViewModel
 - [x] T3.09: Tela em Compose com validação de formulário
-- [ ] T3.10: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.10: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US09 - Registrar troca temporária
 
@@ -34,7 +34,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.12: Repositório e regras de negócio
 - [x] T3.13: ViewModel
 - [x] T3.14: Tela em Compose com validação de formulário
-- [ ] T3.15: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.15: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US10 - Acompanhar os registros
 
@@ -42,7 +42,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.17: Repositório e regras de negócio
 - [x] T3.18: ViewModel
 - [x] T3.19: Tela em Compose com validação de formulário
-- [ ] T3.20: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.20: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US11 - Ver ocupação atual
 
@@ -50,7 +50,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.22: Repositório e regras de negócio
 - [x] T3.23: ViewModel
 - [x] T3.24: Tela em Compose com validação de formulário
-- [ ] T3.25: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.25: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US12 - Ver entradas e saídas por turno
 
@@ -58,7 +58,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.27: Repositório e regras de negócio
 - [x] T3.28: ViewModel
 - [x] T3.29: Tela em Compose com validação de formulário
-- [ ] T3.30: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.30: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US13 - Entrar no aplicativo com login
 
@@ -66,7 +66,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.32: Repositório e regras de negócio
 - [x] T3.33: ViewModel
 - [x] T3.34: Tela em Compose com validação de formulário
-- [ ] T3.35: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.35: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US14 - Gerenciar porteiros
 
@@ -74,7 +74,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.37: Repositório e regras de negócio
 - [x] T3.38: ViewModel
 - [x] T3.39: Tela em Compose com validação de formulário
-- [ ] T3.40: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.40: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US15 - Liberar servidor não cadastrado
 
@@ -82,7 +82,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.42: Repositório e regras de negócio
 - [x] T3.43: ViewModel
 - [x] T3.44: Tela em Compose com validação de formulário
-- [ ] T3.45: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.45: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US16 - Acionar o superior
 
@@ -90,7 +90,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.47: Repositório e regras de negócio
 - [x] T3.48: ViewModel
 - [x] T3.49: Tela em Compose com validação de formulário
-- [ ] T3.50: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.50: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US17 - Consultar ocorrências
 
@@ -98,12 +98,12 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.52: Repositório e regras de negócio
 - [x] T3.53: ViewModel
 - [x] T3.54: Tela em Compose com validação de formulário
-- [ ] T3.55: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.55: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US18 - Guardar o histórico por 2 anos
 
 - [x] T3.56: Limpeza do histórico com mais de 2 anos no repositório
-- [ ] T3.57: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T3.57: Testes de aceitação (Historias_de_Usuario.md)
 
 ### Testes de sistema e correção de defeitos
 
@@ -123,7 +123,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 ## Sprint 2 (entrega em 20/11/2026, já passou)
 
-29 tarefas, 24 feitas.
+29 tarefas, 29 feitas.
 
 ### Preparar ambiente (Android Studio, repositório) e definir arquitetura
 
@@ -138,7 +138,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.06: Repositório e regras de negócio
 - [x] T2.07: ViewModel
 - [x] T2.08: Tela em Compose com validação de formulário
-- [ ] T2.09: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T2.09: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US02 - Registrar entrada
 
@@ -146,7 +146,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.11: Repositório e regras de negócio
 - [x] T2.12: ViewModel
 - [x] T2.13: Tela em Compose com validação de formulário
-- [ ] T2.14: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T2.14: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US03 - Registrar saída
 
@@ -154,7 +154,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.16: Repositório e regras de negócio
 - [x] T2.17: ViewModel
 - [x] T2.18: Tela em Compose com validação de formulário
-- [ ] T2.19: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T2.19: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US05 - Gerenciar servidores
 
@@ -162,7 +162,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.21: Repositório e regras de negócio
 - [x] T2.22: ViewModel
 - [x] T2.23: Tela em Compose com validação de formulário
-- [ ] T2.24: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T2.24: Testes de aceitação (Historias_de_Usuario.md)
 
 ### US06 - Gerenciar veículos (carros e motos)
 
@@ -170,4 +170,4 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T2.26: Repositório e regras de negócio
 - [x] T2.27: ViewModel
 - [x] T2.28: Tela em Compose com validação de formulário
-- [ ] T2.29: Testes de aceitação (Historias_de_Usuario.md)
+- [x] T2.29: Testes de aceitação (Historias_de_Usuario.md)

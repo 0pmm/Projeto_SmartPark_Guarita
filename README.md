@@ -6,9 +6,11 @@ Projeto final de Programação de Dispositivos Móveis (PDIM), BCC, IFSP, 2026-2
 
 ## Perfis
 
-- **Porteiro:** entra com login e senha, consulta a placa (autorizado, não autorizado ou troca temporária do dia), registra entrada e saída, vê os veículos presentes, libera o servidor não cadastrado ou aciona o superior.
-- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e porteiros, e acompanha as ocorrências e o painel de ocupação por turno.
+- **Porteiro:** consulta a placa (autorizado, não autorizado ou troca temporária do dia), registra entrada e saída, vê os veículos presentes, libera o servidor não cadastrado ou aciona o superior.
+- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e usuários, e acompanha as ocorrências e o painel de ocupação por turno.
 - **Servidor/Professor:** registra uma troca temporária para o dia, que vale direto e soma-se ao veículo cadastrado, e acompanha os registros.
+
+Todos entram com login e senha na primeira tela, e o aplicativo já abre o perfil da conta.
 
 ## Tecnologias
 
@@ -50,6 +52,7 @@ Tudo está em [`Documentos/`](Documentos/), organizado por artefato do SpinOff.
 | Protótipo | [Prototipo.md](Documentos/Prototipo.md) |
 | Modelo de Arquitetura | [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md) |
 | Testes de aceitação | [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md) |
+| Relatório de código | [Relatorio_de_Codigo.md](Documentos/Relatorio_de_Codigo.md) |
 | Roteiro da apresentação | [Roteiro_da_Apresentacao.md](Documentos/Roteiro_da_Apresentacao.md) |
 | Checklist de Projeto | [Checklist_de_Projeto.md](Documentos/Checklist_de_Projeto.md) |
 | Issues, labels e milestones | [Issues_GitHub.md](Documentos/Issues_GitHub.md) |
@@ -69,14 +72,14 @@ O aplicativo Android está em [`SmartParkGuarita/`](SmartParkGuarita/), organiza
 - `viewmodel/`: ViewModels de cada perfil e do painel.
 - `ui/`: telas em Jetpack Compose, tema e navegação.
 
-Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Os 55 testes de aceitação e os 15 unitários passam; o relatório está em [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md). Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
+Os três perfis e o painel estão implementados e já seguem as respostas do professor à entrevista (histórias US01 a US18). Todos os dados ficam no próprio aparelho, sem servidor. Os 60 testes de aceitação e os 15 unitários passam; o relatório está em [Testes_de_Aceitacao.md](Documentos/Testes_de_Aceitacao.md). Os detalhes estão em [Modelo_Arquitetura.md](Documentos/Modelo_Arquitetura.md).
 
 ## Como rodar
 
 1. Abra a pasta `SmartParkGuarita/` no Android Studio e espere o Gradle sincronizar.
 2. Escolha um emulador ou um tablet Android (API 26 ou superior, com a depuração USB ligada) e clique em Run.
-3. Na primeira execução o app cria dados fictícios. O porteiro de exemplo entra com o login `porteiro` e a senha `1234`. Na tela do porteiro, use `ABC1D23` (carro cadastrado), `MTO1A23` (moto cadastrada) e `AAA0000` (não autorizado).
-4. Troca temporária: no perfil Servidor/Professor, escolha um servidor e registre uma placa nova (por exemplo `BRA2E19`); no perfil Porteiro, consulte essa placa e veja "Autorizado - troca temporária". Ela vale direto, só até 23h59 do dia.
-5. Placa não autorizada: no perfil Porteiro, consulte `AAA0000` e use "É servidor: cadastrar e liberar" ou "Não é servidor: acionar o superior". A ocorrência aparece no perfil Administrador, em Ocorrências.
+3. Na primeira execução o app cria dados fictícios e quatro contas de exemplo: `admin` e `admin` (administrador), `porteiro` e `1234` (porteiro), `professor` e `1234` e `servidor` e `1234` (servidores). Na tela do porteiro, use `ABC1D23` (carro cadastrado), `MTO1A23` (moto cadastrada) e `AAA0000` (não autorizado).
+4. Troca temporária: entre como `professor` e registre uma placa nova (por exemplo `BRA2E19`); saia, entre como `porteiro` e consulte essa placa para ver "Autorizado - troca temporária". Ela vale direto, só até 23h59 do dia.
+5. Placa não autorizada: como `porteiro`, consulte `AAA0000` e use "É servidor: cadastrar e liberar" ou "Não é servidor: acionar o superior". A ocorrência aparece quando você entra como `admin`, em Ocorrências.
 
 Testes unitários: `./gradlew :app:testDebugUnitTest` dentro da pasta `SmartParkGuarita/`.

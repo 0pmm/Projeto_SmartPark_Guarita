@@ -18,8 +18,8 @@ Versão 1.0, com as respostas da entrevista. Formato do template SpinOff: descri
 | US10 | Servidor | Acompanhar os registros | Baixa | Implementada |
 | US11 | Administrador | Ver ocupação atual | Média | Implementada |
 | US12 | Administrador | Ver entradas e saídas por turno | Baixa | Implementada |
-| US13 | Porteiro | Entrar no aplicativo com login | Alta | Implementada |
-| US14 | Administrador | Gerenciar porteiros | Alta | Implementada |
+| US13 | Todos | Entrar no aplicativo com login | Alta | Implementada |
+| US14 | Administrador | Gerenciar usuários | Alta | Implementada |
 | US15 | Porteiro | Liberar servidor não cadastrado | Alta | Implementada |
 | US16 | Porteiro | Acionar o superior | Média | Implementada |
 | US17 | Administrador | Consultar ocorrências | Baixa | Implementada |
@@ -118,7 +118,7 @@ O professor respondeu que a solicitação do servidor "vale direto". Por isso n�
 
 **Descrição:** Como servidor, eu quero registrar uma troca temporária informando placa, tipo, modelo, cor e motivo, de modo que eu entre com outro veículo hoje sem mexer no cadastro.
 
-Pré-condição: servidor escolheu o próprio nome na lista.
+Pré-condição: o servidor entrou com a sua conta (perfil Servidor).
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
@@ -155,27 +155,36 @@ Pré-condição: servidor escolheu o próprio nome na lista.
 
 ## US13 - Entrar no aplicativo com login
 
-**Descrição:** Como porteiro, eu quero entrar com o meu login e senha, de modo que cada entrada e saída fique registrada em meu nome.
+**Descrição:** Como usuário do aplicativo (porteiro, administrador ou servidor), eu quero entrar com o meu login e senha, de modo que o app já abra só o que o meu perfil pode usar, e cada entrada e saída fique registrada em nome do porteiro.
+
+Dados de exemplo: `admin` e `admin` (administrador), `porteiro` e `1234` (porteiro), `professor` e `1234` (servidor).
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Login correto | `porteiro` e `1234` (dados de exemplo) | Abre a tela do porteiro, com o nome dele no título |
+| 01 | Login do porteiro | `porteiro` e `1234` | Abre a tela do porteiro, com o nome dele no título |
 | 02 | Senha errada | `porteiro` e `0000` | "Login ou senha incorretos" |
-| 03 | Campos vazios | login ou senha em branco | O botão Entrar fica desativado |
-| 04 | Nome no registro | entrada registrada depois do login | O registro e a lista de presentes mostram o nome do porteiro logado |
+| 03 | Login sem diferenciar maiúsculas | ` PORTEIRO ` e `1234` | Entra normalmente |
+| 04 | Nome no registro | entrada registrada depois do login do porteiro | O registro e a lista de presentes mostram o nome do porteiro logado |
+| 05 | Login do administrador | `admin` e `admin` | Abre o menu do administrador |
+| 06 | Login do servidor | `professor` e `1234` | Abre direto a tela do servidor, com o nome dele |
+| 07 | Campos vazios | login ou senha em branco | O botão Entrar fica desativado |
+| 08 | Sair | tocar em Sair | Volta ao login, e o próximo usuário não herda o perfil anterior |
 
-## US14 - Gerenciar porteiros
+## US14 - Gerenciar usuários
 
-**Descrição:** Como administrador, eu quero cadastrar, editar e excluir porteiros, de modo que só quem está cadastrado use a portaria.
+**Descrição:** Como administrador, eu quero cadastrar, editar e excluir usuários e definir o perfil de cada um, de modo que só quem está cadastrado use o aplicativo e cada um veja só o que o perfil permite.
 
 | Nr. | Funcionalidade/Comportamento | Entradas | Resultado esperado |
 |---|---|---|---|
-| 01 | Cadastrar porteiro | nome, login e senha de 4 ou mais caracteres | Porteiro na lista, que já consegue entrar |
-| 02 | Login repetido | login já usado | "Já existe um porteiro com esse login" |
+| 01 | Cadastrar porteiro | nome, login e senha de 4 ou mais caracteres, perfil Porteiro | Usuário na lista, que já consegue entrar |
+| 02 | Login repetido | login já usado | "Já existe um usuário com esse login" |
 | 03 | Senha curta | senha de 2 caracteres | "A senha precisa ter pelo menos 4 caracteres" |
 | 04 | Editar sem trocar a senha | nome novo, senha vazia | Nome atualizado, a senha antiga continua valendo |
-| 05 | Excluir porteiro | porteiro existente | Ele não consegue mais entrar |
-
+| 05 | Excluir usuário | usuário existente | Ele não consegue mais entrar |
+| 06 | Senha protegida | usuário cadastrado | A senha não fica guardada em texto, só o hash |
+| 07 | Conta de servidor | perfil Servidor sem escolher o servidor | "Escolha o servidor a que esta conta pertence" |
+| 08 | Único administrador | excluir o único administrador | "O sistema precisa de pelo menos um administrador" |
+| 09 | Excluir servidor | servidor que tem conta | A conta dele também é excluída |
 ## US15 - Liberar servidor não cadastrado
 
 **Descrição:** Como porteiro, eu quero fazer um cadastro temporário de um servidor cuja placa não está autorizada e liberar a entrada, de modo que ele entre sem esperar o administrador.

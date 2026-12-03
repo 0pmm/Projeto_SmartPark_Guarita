@@ -8,6 +8,7 @@ import com.example.smartparkguarita.data.entity.Ocorrencia
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.Veiculo
+import com.example.smartparkguarita.domain.Perfil
 import com.example.smartparkguarita.domain.ResultadoConsulta
 import com.example.smartparkguarita.domain.ResultadoOperacao
 import com.example.smartparkguarita.domain.SituacaoTroca
@@ -65,6 +66,8 @@ class AceitacaoTest {
     }
 
     private suspend fun professor(): Servidor = repo.servidores().first().first { it.matricula == "2020001" }
+
+    private suspend fun usuarioPorLogin(login: String) = repo.usuarios().first().first { it.login == login }
 
     private suspend fun registrarTroca(placa: String = "BRA2E19") = repo.registrarTrocaDoDia(
         professor().id, placa, TipoVeiculo.CARRO, "Onix", "Prata", "Carro da esposa", agora
@@ -340,10 +343,11 @@ class AceitacaoTest {
     // ---------------------------------------------------------------- US13
 
     @Test
-    fun us13_n01_loginCorreto() = runBlocking {
-        val porteiro = repo.entrar("porteiro", "1234")
-        assertNotNull(porteiro)
-        assertEquals("Porteiro Exemplo", porteiro?.nome)
+    fun us13_n01_loginCorretoDoPorteiro() = runBlocking {
+        val usuario = repo.entrar("porteiro", "1234")
+        assertNotNull(usuario)
+        assertEquals("Porteiro Exemplo", usuario?.nome)
+        assertEquals(Perfil.PORTEIRO, usuario?.perfil)
     }
 
     @Test
@@ -363,44 +367,72 @@ class AceitacaoTest {
         assertEquals("Porteiro Exemplo", repo.presentes().first().single().porteiro)
     }
 
+    @Test
+    fun us13_n05_administradorEntraComPerfilAdministrador() = runBlocking {
+        assertEquals(Perfil.ADMINISTRADOR, repo.entrar("admin", "admin")?.perfil)
+    }
+
+    @Test
+    fun us13_n06_servidorEntraVinculadoAoSeuCadastro() = runBlocking {
+        val usuario = repo.entrar("professor", "1234")
+        assertEquals(Perfil.SERVIDOR, usuario?.perfil)
+        assertEquals(professor().id, usuario?.servidorId)
+    }
+
     // ---------------------------------------------------------------- US14
 
     @Test
     fun us14_n01_cadastrarPorteiroQueJaConsegueEntrar() = runBlocking {
-        sucesso(repo.salvarPorteiro(0, "Joao Vigia", "joao", "abcd"))
-        assertNotNull(repo.entrar("joao", "abcd"))
+        sucesso(repo.salvarUsuario(0, "Joao Vigia", "joao", "abcd", Perfil.PORTEIRO, null))
+        assertEquals(Perfil.PORTEIRO, repo.entrar("joao", "abcd")?.perfil)
     }
 
     @Test
     fun us14_n02_loginRepetido() = runBlocking {
-        erro(repo.salvarPorteiro(0, "Outro", "porteiro", "abcd"))
+        erro(repo.salvarUsuario(0, "Outro", "porteiro", "abcd", Perfil.PORTEIRO, null))
     }
 
     @Test
     fun us14_n03_senhaCurta() = runBlocking {
-        erro(repo.salvarPorteiro(0, "Joao Vigia", "joao", "12"))
+        erro(repo.salvarUsuario(0, "Joao Vigia", "joao", "12", Perfil.PORTEIRO, null))
     }
 
     @Test
     fun us14_n04_editarSemTrocarASenhaMantemASenhaAntiga() = runBlocking {
-        val atual = repo.porteiros().first().single()
-        sucesso(repo.salvarPorteiro(atual.id, "Nome Novo", "porteiro", ""))
+        val atual = usuarioPorLogin("porteiro")
+        sucesso(repo.salvarUsuario(atual.id, "Nome Novo", "porteiro", "", Perfil.PORTEIRO, null))
         assertEquals("Nome Novo", repo.entrar("porteiro", "1234")?.nome)
     }
 
     @Test
-    fun us14_n05_excluirPorteiroImpedeOLogin() = runBlocking {
-        repo.excluirPorteiro(repo.porteiros().first().single())
+    fun us14_n05_excluirUsuarioImpedeOLogin() = runBlocking {
+        sucesso(repo.excluirUsuario(usuarioPorLogin("porteiro")))
         assertNull(repo.entrar("porteiro", "1234"))
     }
 
     @Test
     fun us14_n06_senhaNaoFicaGuardadaEmTexto() = runBlocking {
-        val porteiro = repo.porteiros().first().single()
-        assertNotEquals("1234", porteiro.senhaHash)
-        assertFalse(porteiro.senhaHash.contains("1234"))
+        val usuario = usuarioPorLogin("porteiro")
+        assertNotEquals("1234", usuario.senhaHash)
+        assertFalse(usuario.senhaHash.contains("1234"))
     }
 
+    @Test
+    fun us14_n07_contaDeServidorPrecisaDeUmServidor() = runBlocking {
+        erro(repo.salvarUsuario(0, "Sem Vinculo", "semvinculo", "abcd", Perfil.SERVIDOR, null))
+    }
+
+    @Test
+    fun us14_n08_naoExcluiOUnicoAdministrador() = runBlocking {
+        erro(repo.excluirUsuario(usuarioPorLogin("admin")))
+        assertNotNull(repo.entrar("admin", "admin"))
+    }
+
+    @Test
+    fun us14_n09_excluirServidorExcluiASuaConta() = runBlocking {
+        repo.excluirServidor(professor())
+        assertNull(repo.entrar("professor", "1234"))
+    }
     // ---------------------------------------------------------------- US15
 
     @Test

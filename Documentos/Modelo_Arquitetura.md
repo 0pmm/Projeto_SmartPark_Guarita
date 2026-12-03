@@ -1,11 +1,11 @@
 # Modelo de Arquitetura
 
 **SPG - SmartPark Guarita**
-Versão 2.0. Descreve o que está implementado em `SmartParkGuarita/`.
+Versão 3.0. Descreve o que está implementado em `SmartParkGuarita/`.
 
 ## 1. Visão geral
 
-Aplicativo Android nativo, em Kotlin, com interface em Jetpack Compose e persistência local em Room (SQLite). Não há servidor: todos os dados e os perfis ficam no mesmo aparelho, o tablet da portaria. O porteiro entra com login e senha; o administrador e o servidor escolhem o perfil na tela inicial.
+Aplicativo Android nativo, em Kotlin, com interface em Jetpack Compose e persistência local em Room (SQLite). Não há servidor: todos os dados e os perfis ficam no mesmo aparelho, o tablet da portaria. Todos entram com login e senha, e o perfil da conta (porteiro, administrador ou servidor) decide o que o aplicativo abre.
 
 ```mermaid
 flowchart TD
@@ -39,7 +39,7 @@ flowchart TD
 ```
 app/src/main/java/com/example/smartparkguarita
 ├── MainActivity.kt
-├── SmartParkApplication.kt      cria o banco, o repositório e a sessão do porteiro
+├── SmartParkApplication.kt      cria o banco, o repositório e a sessão do usuário
 ├── domain
 │   └── Dominio.kt               enums, placa, validade, senha, resultados
 ├── data
@@ -48,17 +48,17 @@ app/src/main/java/com/example/smartparkguarita
 │   ├── dao/Daos.kt
 │   └── entity/Entidades.kt
 ├── viewmodel
-│   ├── LoginViewModel.kt, SessaoPorteiro.kt
+│   ├── LoginViewModel.kt, Sessao.kt
 │   ├── PorteiroViewModel.kt, AdminViewModel.kt
 │   ├── ServidorViewModel.kt, PainelViewModel.kt
 │   └── AppViewModelProvider.kt, Aviso.kt
 └── ui
     ├── SmartParkNavHost.kt      navegação
     ├── TelaBase.kt, Componentes.kt
-    ├── PerfilScreen.kt, LoginScreen.kt
+    ├── LoginScreen.kt
     ├── PorteiroScreen.kt, PresentesScreen.kt
     ├── AdminHomeScreen.kt, ServidoresScreen.kt, VeiculosScreen.kt
-    ├── TrocasScreen.kt, PorteirosScreen.kt, OcorrenciasScreen.kt
+    ├── TrocasScreen.kt, UsuariosScreen.kt, OcorrenciasScreen.kt
     ├── ServidorScreens.kt, PainelScreen.kt
     └── theme
 ```
@@ -69,6 +69,7 @@ app/src/main/java/com/example/smartparkguarita
 erDiagram
     SERVIDOR ||--o{ VEICULO : possui
     SERVIDOR ||--o{ TROCA_TEMPORARIA : registra
+    SERVIDOR ||--o| USUARIO : tem conta
 
     SERVIDOR {
         long id PK
@@ -102,12 +103,14 @@ erDiagram
         long saida
         string porteiro
     }
-    PORTEIRO {
+    USUARIO {
         long id PK
         string nome
         string login UK
         string sal
         string senhaHash
+        string perfil
+        long servidorId FK
     }
     OCORRENCIA {
         long id PK
@@ -124,14 +127,14 @@ erDiagram
 | Veículo | A placa é única. `tipo` é CARRO ou MOTO |
 | TrocaTemporaria | Autorização do dia, sem status de aprovação. `inicio` e `fim` são instantes em milissegundos, e `fim` é sempre 23h59 do mesmo dia |
 | RegistroAcesso | Guarda a placa, não o veículo, para registrar também os que entram por troca. `saida` é nula enquanto o veículo está dentro |
-| Porteiro | A senha nunca é guardada: só o hash SHA-256 com um sal aleatório |
+| Usuario | Quem entra no app. `perfil` é PORTEIRO, ADMINISTRADOR ou SERVIDOR, e só o servidor tem `servidorId`. A senha nunca é guardada: só o hash SHA-256 com um sal aleatório |
 | Ocorrencia | Registro do veículo não autorizado que não era de servidor |
 
-O banco está na versão 2. Como o app ainda não está em produção, ao mudar o esquema o banco antigo, com dados de teste, é recriado.
+O banco está na versão 3. Como o app ainda não está em produção, ao mudar o esquema o banco antigo, com dados de teste, é recriado.
 
 ## 5. Regras de negócio
 
-**Login do porteiro** (`entrar`): procura o porteiro pelo login e confere a senha pelo hash. A sessão guarda o porteiro, e o nome dele vai em cada entrada.
+**Login** (`entrar`): procura o usuário pelo login e confere a senha pelo hash. A sessão guarda o usuário, o perfil dele decide a tela que abre, e o nome do porteiro vai em cada entrada. O sistema não deixa excluir nem rebaixar o único administrador.
 
 **Consulta de placa** (`consultarPlaca`):
 
@@ -154,7 +157,7 @@ O banco está na versão 2. Como o app ainda não está em produção, ao mudar 
 
 **Ocupação e movimento por turno:** contagem de registros com `saida` nula, e entradas e saídas agrupadas pelo turno da hora do registro. Os horários dos turnos (manhã 6h a 12h, tarde 12h a 18h, noite 18h a 6h) são uma suposição da equipe.
 
-Na primeira execução o app cria dados fictícios: dois servidores, três veículos (dois carros e uma moto) e um porteiro de exemplo (login `porteiro`, senha `1234`).
+Na primeira execução o app cria dados fictícios: dois servidores, três veículos (dois carros e uma moto) e quatro usuários de exemplo: `admin` e `admin` (administrador), `porteiro` e `1234` (porteiro), `professor` e `1234` e `servidor` e `1234` (servidores).
 
 ## 6. Conceitos da disciplina e onde aparecem
 
@@ -171,4 +174,4 @@ Na primeira execução o app cria dados fictícios: dois servidores, três veíc
 
 ## 7. Testes
 
-Testes unitários em `app/src/test`: validação de placa, validade das trocas e do histórico, senha com hash e turnos (15 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.
+Testes unitários em `app/src/test`: validação de placa, validade das trocas e do histórico, senha com hash e turnos (15 testes), além dos testes de aceitação (60 testes). Para rodar, use `./gradlew :app:testDebugUnitTest` dentro de `SmartParkGuarita/`. Os testes de aceitação de cada história estão em `Historias_de_Usuario.md`.

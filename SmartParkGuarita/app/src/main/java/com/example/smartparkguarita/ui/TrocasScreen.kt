@@ -2,18 +2,15 @@ package com.example.smartparkguarita.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,9 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.smartparkguarita.data.entity.Servidor
@@ -49,18 +44,20 @@ fun TrocasScreen(
     var exclusao by remember { mutableStateOf<TrocaTemporaria?>(null) }
     val nomes = servidores.associate { it.id to it.nome }
 
-    TelaBase(titulo = "Trocas temporárias", aoVoltar = aoVoltar, rolavel = false) {
-        Button(
-            onClick = { viewModel.limparAviso(); nova = true },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Nova troca temporária")
-        }
+    TelaBase(
+        titulo = "Trocas temporárias",
+        aoVoltar = aoVoltar,
+        rolavel = false,
+        acaoFlutuante = { BotaoNovo("Nova troca temporária") { viewModel.limparAviso(); nova = true } }
+    ) {
         if (!nova) AvisoTexto(aviso)
         if (trocas.isEmpty()) EstadoVazio("Nenhuma troca temporária cadastrada.")
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 420.dp),
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(bottom = 96.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             items(trocas, key = { it.id }) { troca ->
                 CartaoTroca(troca = troca, nomeServidor = nomes[troca.servidorId]) {
@@ -101,28 +98,19 @@ fun CartaoTroca(
     acoes: (@Composable RowScope.() -> Unit)? = null
 ) {
     val situacao = SituacaoTroca.de(troca.fim, System.currentTimeMillis())
-    Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(troca.placa, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                EtiquetaSituacao(situacao)
-            }
-            Text("${troca.tipo.rotulo}: ${troca.modelo}, ${troca.cor}")
-            if (nomeServidor != null) {
-                Text("Servidor: $nomeServidor", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text("Motivo: ${troca.motivo}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                "Válida até ${formatarDataHora(troca.fim)}",
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (acoes != null) Row(content = acoes)
-        }
-    }
+    CartaoItem(
+        avatar = troca.tipo.rotulo,
+        titulo = troca.placa,
+        modifier = modifier,
+        linhas = listOfNotNull(
+            "${troca.tipo.rotulo}: ${troca.modelo}, ${troca.cor}",
+            nomeServidor?.let { "Servidor: $it" },
+            "Motivo: ${troca.motivo}",
+            "Válida até ${formatarDataHora(troca.fim)}"
+        ),
+        destaque = { EtiquetaSituacao(situacao) },
+        acoes = acoes
+    )
 }
 
 /**

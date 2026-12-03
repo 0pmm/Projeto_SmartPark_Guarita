@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +29,8 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Estrutura comum das telas: barra de título com botão Voltar e conteúdo centralizado,
- * com largura máxima pensada para o tablet da portaria.
+ * Estrutura comum das telas: barra de título com botão Voltar, botão de ação flutuante opcional e
+ * conteúdo centralizado, com largura máxima pensada para o tablet da portaria.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,6 +38,8 @@ fun TelaBase(
     titulo: String,
     aoVoltar: (() -> Unit)? = null,
     rolavel: Boolean = true,
+    rotuloVoltar: String = "Voltar",
+    acaoFlutuante: (@Composable () -> Unit)? = null,
     conteudo: @Composable ColumnScope.() -> Unit
 ) {
     Scaffold(
@@ -51,7 +54,7 @@ fun TelaBase(
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
                         ) {
-                            Text("Voltar")
+                            Text(rotuloVoltar)
                         }
                     }
                 },
@@ -60,21 +63,22 @@ fun TelaBase(
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
                 )
             )
-        }
+        },
+        floatingActionButton = { acaoFlutuante?.invoke() }
     ) { espacamento ->
         Box(
-            modifier = Modifier.fillMaxSize().padding(espacamento),
+            modifier = Modifier.fillMaxSize().padding(espacamento).imePadding(),
             contentAlignment = Alignment.TopCenter
         ) {
-            val base = Modifier.widthIn(max = 640.dp)
+            val base = Modifier.widthIn(max = 1100.dp)
             val modificador = if (rolavel) {
                 base.fillMaxWidth().verticalScroll(rememberScrollState())
             } else {
                 base.fillMaxSize()
             }
             Column(
-                modifier = modificador.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = modificador.padding(horizontal = 32.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
                 content = conteudo
             )
         }

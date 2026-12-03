@@ -5,24 +5,24 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.example.smartparkguarita.data.dao.OcorrenciaDao
-import com.example.smartparkguarita.data.dao.PorteiroDao
 import com.example.smartparkguarita.data.dao.RegistroAcessoDao
 import com.example.smartparkguarita.data.dao.ServidorDao
 import com.example.smartparkguarita.data.dao.TrocaTemporariaDao
+import com.example.smartparkguarita.data.dao.UsuarioDao
 import com.example.smartparkguarita.data.dao.VeiculoDao
 import com.example.smartparkguarita.data.entity.Ocorrencia
-import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
+import com.example.smartparkguarita.data.entity.Usuario
 import com.example.smartparkguarita.data.entity.Veiculo
 
 @Database(
     entities = [
         Servidor::class, Veiculo::class, TrocaTemporaria::class,
-        RegistroAcesso::class, Porteiro::class, Ocorrencia::class
+        RegistroAcesso::class, Usuario::class, Ocorrencia::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,7 +30,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun veiculoDao(): VeiculoDao
     abstract fun trocaTemporariaDao(): TrocaTemporariaDao
     abstract fun registroAcessoDao(): RegistroAcessoDao
-    abstract fun porteiroDao(): PorteiroDao
+    abstract fun usuarioDao(): UsuarioDao
     abstract fun ocorrenciaDao(): OcorrenciaDao
 
     companion object {

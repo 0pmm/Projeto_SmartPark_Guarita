@@ -68,9 +68,9 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 - [x] T3.34: Tela em Compose com validação de formulário
 - [x] T3.35: Testes de aceitação (Historias_de_Usuario.md)
 
-### US14 - Gerenciar porteiros
+### US14 - Gerenciar usuários
 
-- [x] T3.36: Consultas no Room (DAO)
+- [x] T3.36: Entidade e DAO no Room
 - [x] T3.37: Repositório e regras de negócio
 - [x] T3.38: ViewModel
 - [x] T3.39: Tela em Compose com validação de formulário
@@ -109,7 +109,7 @@ Tarefas de cada sprint, agrupadas por item do backlog. É a versão para leitura
 
 - [ ] T3.58: Executar testes de sistema no emulador e no tablet
 - [ ] T3.59: Corrigir defeitos encontrados
-- [ ] T3.60: Registrar evidências de teste (prints)
+- [x] T3.60: Registrar evidências de teste (prints)
 
 ### Relatório de código, .apk, Checklist de Projeto e Ata final
 

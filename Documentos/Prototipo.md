@@ -1,124 +1,106 @@
 # Protótipo das telas
 
 **SPG - SmartPark Guarita**
-Versão 2.0. Desenho das telas como foram implementadas no app. Os dados são fictícios.
+Versão 3.0. Desenho das telas como foram implementadas no app. Os dados são fictícios.
 
-Os desenhos são esquemas simples. Para a versão refinada do relatório, use prints do app rodando no tablet.
+Os desenhos são esquemas simples, feitos para o tablet na horizontal. Os prints do aplicativo rodando no tablet estão em `Documentos/evidencias/`.
 
 ## 1. Fluxo de navegação
 
 ```mermaid
 flowchart TD
-    Inicio[Seleção de perfil] --> Login[Login do porteiro]
-    Login --> Porteiro[Porteiro]
-    Inicio --> Admin[Administrador]
-    Inicio --> Quem[Quem é você?]
+    Login[Login] --> Porteiro[Porteiro]
+    Login --> Admin[Administrador]
+    Login --> ServidorHome[Servidor: registrar troca e meus registros]
     Porteiro --> Presentes[Veículos presentes]
     Admin --> Servidores[Servidores]
     Admin --> Veiculos[Veículos]
     Admin --> Trocas[Trocas temporárias]
-    Admin --> Porteiros[Porteiros]
+    Admin --> Usuarios[Usuários]
     Admin --> Ocorrencias[Ocorrências]
     Admin --> Painel[Painel]
-    Quem --> ServidorHome[Registrar troca e meus registros]
 ```
 
-## 2. Seleção de perfil
+Não há tela de escolha de perfil: o login já leva cada pessoa ao perfil da conta dela. O botão Sair, nas telas iniciais de cada perfil, volta ao login.
+
+## 2. Login
 
 ```
-+--------------------------------------+
-| SmartPark Guarita                    |
-|                                      |
-|  Controle do estacionamento do       |
-|  câmpus                              |
-|                                      |
-|  Escolha o seu perfil                |
-|  +--------------------------------+  |
-|  | Porteiro                       |  |
-|  | Entrar com o seu login, ...    |  |
-|  +--------------------------------+  |
-|  | Administrador                  |  |
-|  +--------------------------------+  |
-|  | Servidor/Professor             |  |
-|  +--------------------------------+  |
-+--------------------------------------+
++--------------------------------------------------+
+|  (fundo em degradê verde-azulado)                |
+|                      [ P ]                       |
+|              SmartPark Guarita                   |
+|     Controle do estacionamento do câmpus         |
+|                                                  |
+|        +--------------------------------+        |
+|        | Entrar                         |        |
+|        | [ Login                     ]  |        |
+|        | [ Senha                     ]  |        |
+|        |                Mostrar senha   |        |
+|        | [          Entrar            ]  |        |
+|        +--------------------------------+        |
+|        IFSP · Programação de Dispositivos Móveis |
++--------------------------------------------------+
 ```
 
-## 3. Login do porteiro
+Login ou senha incorretos mostram um aviso vermelho dentro do cartão. O botão Entrar só fica ativo com os dois campos preenchidos, e a tecla de confirmar do teclado também entra. Com o teclado aberto, o cartão sobe e continua visível.
+
+## 3. Porteiro
+
+A tela tem dois painéis lado a lado: a consulta à esquerda e a portaria à direita. Na vertical, os painéis ficam um embaixo do outro.
 
 ```
-+--------------------------------------+
-| < Voltar   Entrar como porteiro      |
-|                                      |
-|  Identifique-se para registrar       |
-|  entradas e saídas.                  |
-|                                      |
-|  Login  [ porteiro                ]  |
-|  Senha  [ ****                    ]  |
-|                                      |
-|  [            Entrar              ]  |
-+--------------------------------------+
++--------------------------------------------------+
+| Sair   Porteiro: Porteiro Exemplo                |
+|                                                  |
+|  +-----------------------+ +------------------+  |
+|  | Consulta de placa     | | Portaria         |  |
+|  | [ AAA0000           ] | | [Registrar       |  |
+|  | [     Consultar     ] | |  entrada       ] |  |
+|  |                       | | [Registrar saída]|  |
+|  | (X) NÃO AUTORIZADO    | | ---------------- |  |
+|  | A placa AAA0000 não   | | 3 veículos no    |  |
+|  | consta no cadastro    | | câmpus           |  |
+|  | [É servidor: cadastrar| | Veículos         |  |
+|  |  e liberar]           | | presentes (3)    |  |
+|  | [Não é servidor:      | +------------------+  |
+|  |  acionar o superior]  |                       |
+|  +-----------------------+                       |
++--------------------------------------------------+
 ```
 
-Login ou senha incorretos mostram um aviso vermelho. O botão Entrar só fica ativo com os dois campos preenchidos.
-
-## 4. Porteiro
-
-```
-+--------------------------------------+
-| < Voltar   Porteiro: Porteiro Exemplo|
-|                                      |
-|  Placa                               |
-|  [ AAA0000                        ]  |
-|  [          Consultar             ]  |
-|                                      |
-|  +--------------------------------+  |
-|  | NÃO AUTORIZADO                 |  |
-|  | A placa AAA0000 não consta no  |  |
-|  | cadastro                       |  |
-|  +--------------------------------+  |
-|                                      |
-|  [  É servidor: cadastrar e liberar] |
-|  [  Não é servidor: acionar o      ] |
-|  [  superior                       ] |
-|                                      |
-|  [      Registrar entrada         ]  |
-|  [      Registrar saída           ]  |
-|  [  Veículos presentes (3)        ]  |
-+--------------------------------------+
-```
-
-O cartão de resultado é verde para "Autorizado" e "Autorizado por troca temporária", e vermelho para "Não autorizado" e "Placa inválida". O botão de entrada só fica ativo depois de uma consulta que autorizou o veículo. Os dois botões de placa não autorizada só aparecem nesse caso.
+O resultado aparece em um cartão com um ícone: verde com marca de confere para "Autorizado" e "Autorizado - troca temporária", e vermelho para "Não autorizado" e "Placa inválida". O botão de entrada só fica ativo depois de uma consulta que autorizou o veículo. Os dois botões de placa não autorizada só aparecem nesse caso. Depois de registrar uma entrada ou uma saída, o campo de placa é limpo para a próxima consulta.
 
 **Liberar servidor:** um diálogo pede nome, matrícula, tipo (carro ou moto), modelo, cor e motivo, e libera a entrada.
 
 **Acionar o superior:** pede confirmação, registra a ocorrência e mostra o aviso para acionar o superior.
 
-**Veículos presentes:** lista de cartões com a placa, a hora de entrada e o porteiro.
+**Veículos presentes:** lista de cartões com a inicial, a placa, a hora de entrada e o porteiro.
 
-## 5. Administrador
+## 4. Administrador
+
+Saudação com o nome da pessoa e seis cartões em grade, cada um com a inicial, o nome da área e uma frase curta.
 
 ```
-+--------------------------------------+
-| < Voltar   Administrador             |
-|                                      |
-|  +--------------------------------+  |
-|  | Servidores                     |  |
-|  +--------------------------------+  |
-|  | Veículos                       |  |
-|  +--------------------------------+  |
-|  | Trocas temporárias             |  |
-|  +--------------------------------+  |
-|  | Porteiros                      |  |
-|  +--------------------------------+  |
-|  | Ocorrências                    |  |
-|  +--------------------------------+  |
-|  | Painel                         |  |
-|  +--------------------------------+  |
-+--------------------------------------+
++--------------------------------------------------+
+| Sair   Administrador                             |
+|  +--------------------------------------------+  |
+|  | Olá, Administrador Exemplo                 |  |
+|  | O que você quer fazer agora?               |  |
+|  +--------------------------------------------+  |
+|  +-----------+ +-----------+ +-----------+       |
+|  | (S)       | | (V)       | | (T)       |       |
+|  | Servidores| | Veículos  | | Trocas    |       |
+|  | Cadastrar,| | Carros e  | | temporárias|      |
+|  | editar... | | motos...  | | ...       |       |
+|  +-----------+ +-----------+ +-----------+       |
+|  +-----------+ +-----------+ +-----------+       |
+|  | Usuários  | | Ocorrências| | Painel   |       |
+|  +-----------+ +-----------+ +-----------+       |
++--------------------------------------------------+
 ```
 
-**Servidores, Veículos e Porteiros:** botão "Novo" no topo e uma lista de cartões com Editar e Excluir. O cadastro e a edição abrem em um diálogo; excluir pede confirmação. Servidores criados pelo porteiro aparecem com a marca "Cadastro temporário".
+**Servidores, Veículos, Trocas temporárias e Usuários:** lista de cartões em colunas, cada um com avatar, os dados e as ações Editar e Excluir. O botão flutuante "Novo ..." fica no canto de baixo. O cadastro e a edição abrem em um diálogo, e excluir pede confirmação. Servidores criados pelo porteiro aparecem com a marca "Cadastro temporário feito pelo porteiro".
 
 ```
 +--------------------------------------+
@@ -127,57 +109,60 @@ O cartão de resultado é verde para "Autorizado" e "Autorizado por troca tempor
 |  (Carro)  ( Moto )                   |
 |  Modelo  [                        ]  |
 |  Cor     [                        ]  |
-|  [ Servidor: Prof. Exemplo Silva  ]  |
+|  [ Escolher servidor              ]  |
 |              [Cancelar]   [Salvar]   |
 +--------------------------------------+
 ```
 
-**Trocas temporárias:** lista com a placa, o tipo, o servidor, o motivo, a validade e uma etiqueta "Ativa" (verde) ou "Expirada" (cinza). O diálogo de nova troca pede servidor, placa, tipo, modelo, cor e motivo, e avisa que a troca vale só hoje, até 23h59.
+**Trocas temporárias:** cada cartão traz a placa, o tipo, o servidor, o motivo, a validade e uma etiqueta "Ativa" (verde) ou "Expirada" (cinza). O diálogo de nova troca pede servidor, placa, tipo, modelo, cor e motivo, e avisa que a troca vale só hoje, até 23h59.
 
-**Porteiros:** o diálogo pede nome, login e senha. Ao editar, a senha em branco mantém a atual.
+**Usuários:** o diálogo pede nome, login, senha e o perfil (Porteiro, Administrador ou Servidor/Professor). Para o perfil Servidor, escolhe-se também o servidor a que a conta pertence. Ao editar, a senha em branco mantém a atual. O sistema não deixa excluir o único administrador.
 
-**Ocorrências:** lista com a placa, a descrição, a data e hora e o porteiro.
+**Ocorrências:** cartões com a placa, a descrição, a data e hora e o porteiro.
 
-## 6. Servidor/Professor
+## 5. Servidor/Professor
 
 ```
-+--------------------------------------+       +--------------------------------------+
-| < Voltar   Quem é você?              |       | < Voltar   Servidor/Professor        |
-|                                      |       |                                      |
-|  +--------------------------------+  |       |  Olá, Prof. Exemplo Silva            |
-|  | Prof. Exemplo Silva            |  |       |  Está vindo com outro veículo hoje?  |
-|  | Matrícula 2020001              |  |       |  [ Registrar troca temporária ]      |
-|  +--------------------------------+  |       |                                      |
-|  | Servidor Teste Souza           |  |       |  Meus registros                      |
-|  +--------------------------------+  |       |  BRA2E19   [ATIVA]                   |
-+--------------------------------------+       |  DEF4G56   [EXPIRADA]                |
-                                               +--------------------------------------+
++--------------------------------------------------+
+| Sair   Servidor/Professor                        |
+|  +--------------------------------------------+  |
+|  | Olá, Prof. Exemplo Silva                   |  |
+|  | Está vindo com outro veículo hoje?         |  |
+|  | Registre aqui. Vale só hoje, até 23h59.    |  |
+|  | [      Registrar troca temporária       ]  |  |
+|  +--------------------------------------------+  |
+|  Meus registros                                  |
+|  +----------------+ +----------------+           |
+|  | BRA2E19 [Ativa]| | DEF4G56 [Expirada]|        |
+|  +----------------+ +----------------+           |
++--------------------------------------------------+
 ```
 
 O diálogo de registro pede placa, tipo, modelo, cor e motivo. A troca vale direto, sem aprovação.
 
-## 7. Painel
+## 6. Painel
 
 ```
-+--------------------------------------+
-| < Voltar   Painel                    |
-|                                      |
-|  Ocupação atual                      |
-|  3 veículos no estacionamento        |
-|                                      |
-|  Entradas e saídas por turno         |
-|  Manhã   Entradas: 12   Saídas: 4    |
-|  Tarde   Entradas: 7    Saídas: 9    |
-|  Noite   Entradas: 1    Saídas: 3    |
-+--------------------------------------+
++--------------------------------------------------+
+| < Voltar   Painel                                |
+|  +-------------+ +----------------------------+  |
+|  | Ocupação    | | Entradas e saídas por turno|  |
+|  | atual       | | Manhã   Entradas  ======  12|  |
+|  |    3        | |         Saídas    ===      4|  |
+|  | veículos no | | Tarde   Entradas  ====     7|  |
+|  | estacionam. | |         Saídas    =====    9|  |
+|  +-------------+ | Noite   Entradas  =        1|  |
+|                  |         Saídas    ==       3|  |
+|                  +----------------------------+  |
++--------------------------------------------------+
 ```
 
-## 8. Telas por história
+As barras mostram a proporção de cada número em relação ao maior valor do painel.
+## 7. Telas por história
 
 | Tela | Histórias |
 |---|---|
-| Seleção de perfil | todas |
-| Login do porteiro | US13 |
+| Login | US13 |
 | Porteiro (consulta, entrada e saída) | US01, US02, US03 |
 | Liberar servidor e acionar o superior | US15, US16 |
 | Veículos presentes | US04 |
@@ -186,5 +171,5 @@ O diálogo de registro pede placa, tipo, modelo, cor e motivo. A troca vale dire
 | Trocas temporárias | US07 |
 | Servidor/Professor (registrar troca e meus registros) | US09, US10 |
 | Painel | US11, US12 |
-| Porteiros | US14 |
+| Usuários | US14 |
 | Ocorrências | US17 |

@@ -47,7 +47,7 @@ As perguntas foram enviadas em um único e-mail da equipe. As respostas abaixo s
 
 | Resposta | O que muda no aplicativo e nos documentos |
 |---|---|
-| 1 | O porteiro precisa entrar com login e senha. O administrador cadastra os porteiros. Cada entrada e saída guarda o nome do porteiro (US13, US14) |
+| 1 | O porteiro precisa entrar com login e senha. A equipe estendeu o login a todos os perfis: o aplicativo abre só o que o perfil da conta permite. O administrador cadastra os usuários. Cada entrada e saída guarda o nome do porteiro (US13, US14) |
 | 2 | O veículo passa a ter o tipo, carro ou moto. Servidor e veículo guardam só os dados mínimos: nome e matrícula; placa, tipo, modelo e cor (US06) |
 | 3 | Placa não autorizada de servidor: o porteiro faz um cadastro temporário e libera a entrada (US15). De outra pessoa: o porteiro registra a ocorrência e aciona o superior (US16, US17) |
 | 4 | A solicitação do servidor passa a valer na hora. A aprovação pelo administrador deixa de existir (US08 removida; US09 ajustada) |
@@ -60,8 +60,8 @@ As perguntas foram enviadas em um único e-mail da equipe. As respostas abaixo s
 O que não foi perguntado vira suposição da equipe e fica registrado aqui:
 
 - Os turnos do painel são manhã (6h às 12h), tarde (12h às 18h) e noite (18h às 6h).
-- O servidor usa o aplicativo no próprio tablet da portaria, escolhendo o seu nome na lista, sem login.
-- O administrador usa o aplicativo sem login. O professor só exigiu a identificação do porteiro.
+- O servidor usa o aplicativo no próprio tablet da portaria, entrando com a sua conta.
+- O administrador e o servidor também entram com login e senha. O professor só exigiu a identificação do porteiro, e a equipe estendeu a regra a todos.
 - Os dados ficam só no aparelho, sem internet nem servidor, e o app funciona sem conexão.
 - A carga inicial de servidores e veículos é feita pelo administrador, sem importar a planilha atual.
 - Não há controle de limite de vagas nem de vagas exclusivas.
@@ -70,7 +70,7 @@ O que não foi perguntado vira suposição da equipe e fica registrado aqui:
 
 | Nº | Pendência | Responsável | Data |
 |---|---|---|---|
-| 1 | Confirmar com o professor, se houver nova rodada, os horários dos turnos e se o administrador também deve ter login | a definir | a definir |
+| 1 | Confirmar com o professor, se houver nova rodada, os horários dos turnos | a definir | a definir |
 
 ## Próxima reunião
 

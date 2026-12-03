@@ -3,8 +3,8 @@ package com.example.smartparkguarita.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
-import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
+import com.example.smartparkguarita.data.entity.Usuario
 import com.example.smartparkguarita.domain.Placa
 import com.example.smartparkguarita.domain.ResultadoConsulta
 import com.example.smartparkguarita.domain.ResultadoOperacao
@@ -38,19 +38,19 @@ data class PorteiroUiState(
 /** US01 a US04, US15 e US16: consulta, entrada, saída, liberação de servidor e ocorrência. */
 class PorteiroViewModel(
     private val repositorio: SmartParkRepository,
-    private val sessao: SessaoPorteiro
+    private val sessao: Sessao
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(PorteiroUiState())
     val estado: StateFlow<PorteiroUiState> = _estado.asStateFlow()
 
-    val porteiro: StateFlow<Porteiro?> = sessao.porteiro
+    val usuario: StateFlow<Usuario?> = sessao.usuario
 
     val presentes: StateFlow<List<RegistroAcesso>> = repositorio.presentes()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val nomePorteiro: String
-        get() = sessao.porteiro.value?.nome ?: "Porteiro"
+        get() = sessao.usuario.value?.nome ?: "Porteiro"
 
     fun aoMudarPlaca(texto: String) {
         _estado.update {

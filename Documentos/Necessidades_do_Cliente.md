@@ -46,8 +46,8 @@ O que não foi perguntado ao cliente:
 |---|---|
 | S1 | A portaria tem um tablet Android de uso exclusivo do aplicativo |
 | S2 | Os turnos são manhã (6h às 12h), tarde (12h às 18h) e noite (18h às 6h) |
-| S3 | O servidor usa o aplicativo no próprio tablet da portaria, escolhendo o seu nome na lista |
-| S4 | O administrador não precisa de login, já que o cliente só exigiu a identificação do porteiro |
+| S3 | O servidor usa o aplicativo no próprio tablet da portaria, entrando com a sua conta |
+| S4 | Administrador e servidor também entram com login e senha: a equipe estendeu a exigência do porteiro a todos, para o app abrir só o que o perfil permite |
 | S5 | A carga inicial de servidores e veículos é feita pelo administrador, sem importar a planilha atual |
 | S6 | Os dados ficam só no aparelho, sem internet nem servidor |
 
@@ -57,7 +57,7 @@ Estas necessidades alimentam o Backlog do Produto e as histórias de usuário (`
 
 - N1: conferir uma placa na portaria rapidamente, sem planilha nem lista impressa (D1, D4).
 - N2: registrar a entrada e a saída dos veículos, com data, hora e o porteiro que atendeu.
-- N3: o porteiro se identifica com login e senha antes de usar o aplicativo.
+- N3: todos se identificam com login e senha, e o aplicativo abre só o que o perfil permite.
 - N4: manter o cadastro de servidores e veículos, carros e motos, com os dados mínimos (D2).
 - N5: o servidor registra, ele mesmo, uma troca temporária de veículo para o dia, que vale direto e soma-se ao veículo cadastrado (D2).
 - N6: liberar um servidor que não está cadastrado, com cadastro temporário, e acionar o superior nos demais casos, registrando a ocorrência.

@@ -35,7 +35,7 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Guarita / portaria | Local de controle de acesso do câmpus, onde o porteiro confere os veículos |
 | Servidor | Docente ou técnico-administrativo do câmpus que usa o estacionamento |
 | Porteiro | Pessoa que trabalha na guarita e registra entradas e saídas |
-| Administrador | Pessoa responsável pelos cadastros, pelas trocas temporárias e pelos porteiros no app |
+| Administrador | Pessoa responsável pelos cadastros, pelas trocas temporárias e pelos usuários no app |
 | Troca temporária | Autorização para um servidor entrar com outro veículo durante o dia, até 23h59, somando-se ao veículo cadastrado |
 | Turno | Período do dia (manhã, tarde ou noite) usado para medir a ocupação. Os horários são uma suposição da equipe |
 | Perfil | Papel do usuário no app: Porteiro, Administrador, Servidor/Professor ou Painel |
@@ -64,7 +64,7 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Não há informação sobre a ocupação: ninguém sabe se o estacionamento lota em certos dias ou turnos | Administração do câmpus | Decisões sobre vagas sem dados | Como administrador, eu quero ver a ocupação atual e as entradas e saídas por turno, de modo que eu saiba quando o estacionamento lota (US11, US12) |
 | Credenciais físicas desbotam, caem ou são esquecidas | Servidores, porteiro | Veículo autorizado barrado ou identificado com dificuldade | Como porteiro, eu quero identificar o veículo pela placa, de modo que a credencial física deixe de ser necessária (US01, US02) |
 | Placa desconhecida na portaria, sem uma regra para o porteiro seguir | Porteiro, servidores | O porteiro não sabe se libera, barra ou chama alguém | Como porteiro, eu quero liberar o servidor que ainda não está cadastrado, com um cadastro temporário (US15), e acionar o superior nos demais casos (US16) |
-| Não se sabe qual porteiro registrou cada entrada e saída | Administração | Registros sem responsável | Como porteiro, eu quero entrar com o meu login e senha, de modo que cada registro fique em meu nome (US13) |
+| Não se sabe qual porteiro registrou cada entrada e saída | Administração | Registros sem responsável | Como usuário, eu quero entrar com o meu login e senha, de modo que cada registro fique em nome do porteiro e cada um veja só o que o perfil permite (US13) |
 
 ---
 
@@ -73,8 +73,8 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 | Nome | Responsável/Cargo | Responsabilidades |
 |---|---|---|
 | Prof. Fabio Santos | Cliente e Product Owner (IFSP, disciplina PDIM) | Responder à entrevista por e-mail e aceitar as entregas |
-| Porteiros e vigilantes | Portaria do câmpus | Entrar com login e senha, consultar placas, registrar entradas, saídas e ocorrências |
-| Administração do câmpus | Administrador | Cadastrar servidores, veículos, trocas temporárias e porteiros; acompanhar ocorrências e o painel |
+| Porteiros e vigilantes | Portaria do câmpus | Consultar placas, registrar entradas, saídas e ocorrências |
+| Administração do câmpus | Administrador | Cadastrar servidores, veículos, trocas temporárias e usuários; acompanhar ocorrências e o painel |
 | Servidores e docentes | Usuários do estacionamento | Solicitar trocas temporárias quando vierem com outro veículo |
 
 ---
@@ -82,9 +82,9 @@ O SmartPark Guarita é um aplicativo Android para o tablet da portaria que subst
 ## 4. Restrições impostas
 
 - Aplicativo Android nativo, em Kotlin e Jetpack Compose, com persistência de dados em Room.
-- Uso previsto em um tablet Android na portaria. O servidor usa o mesmo tablet, escolhendo o seu nome (suposição da equipe).
+- Uso previsto em um tablet Android na portaria. O servidor usa o mesmo tablet, entrando com a sua conta (suposição da equipe).
 - Dados guardados localmente no aparelho, sem servidor na nuvem nem sincronização.
-- O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente).
+- O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente). A equipe estendeu o login a todos os perfis.
 - A troca temporária vale só para o dia e soma-se ao veículo cadastrado (exigência do cliente).
 - Motos entram no controle, e os dados cadastrados são os mínimos necessários (exigência do cliente).
 - O histórico de entradas e saídas é guardado por 2 anos (exigência do cliente).

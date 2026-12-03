@@ -3,12 +3,13 @@ package com.example.smartparkguarita.data
 import android.database.sqlite.SQLiteConstraintException
 import androidx.room.withTransaction
 import com.example.smartparkguarita.data.entity.Ocorrencia
-import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
+import com.example.smartparkguarita.data.entity.Usuario
 import com.example.smartparkguarita.data.entity.Veiculo
 import com.example.smartparkguarita.domain.MovimentoTurno
+import com.example.smartparkguarita.domain.Perfil
 import com.example.smartparkguarita.domain.Placa
 import com.example.smartparkguarita.domain.ResultadoConsulta
 import com.example.smartparkguarita.domain.ResultadoOperacao
@@ -24,7 +25,7 @@ class SmartParkRepository(private val db: AppDatabase) {
     private val veiculoDao = db.veiculoDao()
     private val trocaDao = db.trocaTemporariaDao()
     private val registroDao = db.registroAcessoDao()
-    private val porteiroDao = db.porteiroDao()
+    private val usuarioDao = db.usuarioDao()
     private val ocorrenciaDao = db.ocorrenciaDao()
 
     fun servidores(): Flow<List<Servidor>> = servidorDao.todos()
@@ -35,7 +36,7 @@ class SmartParkRepository(private val db: AppDatabase) {
 
     fun trocasDoServidor(servidorId: Long): Flow<List<TrocaTemporaria>> = trocaDao.porServidor(servidorId)
 
-    fun porteiros(): Flow<List<Porteiro>> = porteiroDao.todos()
+    fun usuarios(): Flow<List<Usuario>> = usuarioDao.todos()
 
     fun ocorrencias(): Flow<List<Ocorrencia>> = ocorrenciaDao.todas()
 
@@ -53,10 +54,10 @@ class SmartParkRepository(private val db: AppDatabase) {
         }
     }
 
-    /** Devolve o porteiro se o login e a senha conferem, ou nulo se não. */
-    suspend fun entrar(login: String, senha: String): Porteiro? {
-        val porteiro = porteiroDao.buscarPorLogin(login.trim().lowercase()) ?: return null
-        return porteiro.takeIf { Senha.confere(senha, it.sal, it.senhaHash) }
+    /** Devolve o usuário se o login e a senha conferem, ou nulo se não. O perfil dele decide o que o app abre. */
+    suspend fun entrar(login: String, senha: String): Usuario? {
+        val usuario = usuarioDao.buscarPorLogin(login.trim().lowercase()) ?: return null
+        return usuario.takeIf { Senha.confere(senha, it.sal, it.senhaHash) }
     }
 
     /**
@@ -190,27 +191,45 @@ class SmartParkRepository(private val db: AppDatabase) {
 
     suspend fun excluirTroca(troca: TrocaTemporaria) = trocaDao.excluir(troca)
 
-    suspend fun salvarPorteiro(id: Long, nome: String, login: String, senha: String): ResultadoOperacao {
+    suspend fun salvarUsuario(
+        id: Long, nome: String, login: String, senha: String, perfil: Perfil, servidorId: Long?
+    ): ResultadoOperacao {
         val loginAjustado = login.trim().lowercase()
-        if (nome.isBlank()) return ResultadoOperacao.Erro("Informe o nome do porteiro")
+        if (nome.isBlank()) return ResultadoOperacao.Erro("Informe o nome")
         if (loginAjustado.length < 3) return ResultadoOperacao.Erro("O login precisa ter pelo menos 3 caracteres")
-        val atual = if (id == 0L) null else porteiroDao.buscar(id)
+        val atual = if (id == 0L) null else usuarioDao.buscar(id)
         val novaSenha = senha.isNotEmpty()
         if (!novaSenha && atual == null) return ResultadoOperacao.Erro("Informe uma senha")
         if (novaSenha && senha.length < 4) return ResultadoOperacao.Erro("A senha precisa ter pelo menos 4 caracteres")
+        if (perfil == Perfil.SERVIDOR && (servidorId == null || servidorDao.buscar(servidorId) == null)) {
+            return ResultadoOperacao.Erro("Escolha o servidor a que esta conta pertence")
+        }
+        val deixaDeSerAdministrador = atual?.perfil == Perfil.ADMINISTRADOR && perfil != Perfil.ADMINISTRADOR
+        if (deixaDeSerAdministrador && usuarioDao.quantidadeDeAdministradores() <= 1) {
+            return ResultadoOperacao.Erro("O sistema precisa de pelo menos um administrador")
+        }
 
         val sal = if (novaSenha) Senha.novoSal() else atual?.sal.orEmpty()
         val hash = if (novaSenha) Senha.calcular(senha, sal) else atual?.senhaHash.orEmpty()
-        val porteiro = Porteiro(id = atual?.id ?: 0L, nome = nome.trim(), login = loginAjustado, sal = sal, senhaHash = hash)
+        val usuario = Usuario(
+            id = atual?.id ?: 0L, nome = nome.trim(), login = loginAjustado, sal = sal, senhaHash = hash,
+            perfil = perfil, servidorId = if (perfil == Perfil.SERVIDOR) servidorId else null
+        )
         return try {
-            if (atual == null) porteiroDao.inserir(porteiro) else porteiroDao.atualizar(porteiro)
-            ResultadoOperacao.Sucesso("Porteiro salvo")
+            if (atual == null) usuarioDao.inserir(usuario) else usuarioDao.atualizar(usuario)
+            ResultadoOperacao.Sucesso("Usuário salvo")
         } catch (e: SQLiteConstraintException) {
-            ResultadoOperacao.Erro("Já existe um porteiro com esse login")
+            ResultadoOperacao.Erro("Já existe um usuário com esse login")
         }
     }
 
-    suspend fun excluirPorteiro(porteiro: Porteiro) = porteiroDao.excluir(porteiro)
+    suspend fun excluirUsuario(usuario: Usuario): ResultadoOperacao {
+        if (usuario.perfil == Perfil.ADMINISTRADOR && usuarioDao.quantidadeDeAdministradores() <= 1) {
+            return ResultadoOperacao.Erro("O sistema precisa de pelo menos um administrador")
+        }
+        usuarioDao.excluir(usuario)
+        return ResultadoOperacao.Sucesso("Usuário excluído")
+    }
 
     /** O histórico de entradas, saídas e ocorrências é guardado por 2 anos (resposta do professor). */
     suspend fun apagarHistoricoAntigo(agora: Long = System.currentTimeMillis()) {
@@ -239,7 +258,7 @@ class SmartParkRepository(private val db: AppDatabase) {
 
     /** Cria dados fictícios na primeira execução, para testes e para a demonstração. */
     suspend fun popularDadosDeExemplo() {
-        if (porteiroDao.quantidade() > 0) return
+        if (usuarioDao.quantidade() > 0) return
         val professor = servidorDao.inserir(Servidor(nome = "Prof. Exemplo Silva", matricula = "2020001"))
         val servidor = servidorDao.inserir(Servidor(nome = "Servidor Teste Souza", matricula = "2020002"))
         veiculoDao.inserir(Veiculo(placa = "ABC1D23", modelo = "Gol", cor = "Branco", servidorId = professor))
@@ -247,6 +266,9 @@ class SmartParkRepository(private val db: AppDatabase) {
         veiculoDao.inserir(
             Veiculo(placa = "MTO1A23", tipo = TipoVeiculo.MOTO, modelo = "CG 160", cor = "Vermelha", servidorId = servidor)
         )
-        salvarPorteiro(id = 0, nome = "Porteiro Exemplo", login = "porteiro", senha = "1234")
+        salvarUsuario(0, "Administrador Exemplo", "admin", "admin", Perfil.ADMINISTRADOR, null)
+        salvarUsuario(0, "Porteiro Exemplo", "porteiro", "1234", Perfil.PORTEIRO, null)
+        salvarUsuario(0, "Prof. Exemplo Silva", "professor", "1234", Perfil.SERVIDOR, professor)
+        salvarUsuario(0, "Servidor Teste Souza", "servidor", "1234", Perfil.SERVIDOR, servidor)
     }
 }

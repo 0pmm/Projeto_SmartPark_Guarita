@@ -5,10 +5,10 @@ import java.security.SecureRandom
 import java.time.Instant
 import java.time.ZoneId
 
-enum class Perfil(val rotulo: String, val descricao: String) {
-    PORTEIRO("Porteiro", "Entrar com o seu login, consultar placas e registrar entradas e saídas"),
-    ADMINISTRADOR("Administrador", "Cadastros, trocas temporárias, ocorrências e painel"),
-    SERVIDOR("Servidor/Professor", "Pedir uma troca temporária de veículo para o dia")
+enum class Perfil(val rotulo: String) {
+    PORTEIRO("Porteiro"),
+    ADMINISTRADOR("Administrador"),
+    SERVIDOR("Servidor/Professor")
 }
 
 enum class TipoVeiculo(val rotulo: String) {
@@ -67,7 +67,7 @@ enum class SituacaoTroca(val rotulo: String) {
     }
 }
 
-/** Senhas dos porteiros: guardadas como hash SHA-256 com um sal aleatório, nunca em texto. */
+/** Senhas dos usuários: guardadas como hash SHA-256 com um sal aleatório, nunca em texto. */
 object Senha {
     private val aleatorio = SecureRandom()
 

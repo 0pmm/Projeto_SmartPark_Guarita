@@ -6,10 +6,10 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.example.smartparkguarita.data.entity.Ocorrencia
-import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.RegistroAcesso
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
+import com.example.smartparkguarita.data.entity.Usuario
 import com.example.smartparkguarita.data.entity.Veiculo
 import kotlinx.coroutines.flow.Flow
 
@@ -97,27 +97,30 @@ interface RegistroAcessoDao {
 }
 
 @Dao
-interface PorteiroDao {
+interface UsuarioDao {
     @Insert
-    suspend fun inserir(porteiro: Porteiro): Long
+    suspend fun inserir(usuario: Usuario): Long
 
     @Update
-    suspend fun atualizar(porteiro: Porteiro)
+    suspend fun atualizar(usuario: Usuario)
 
     @Delete
-    suspend fun excluir(porteiro: Porteiro)
+    suspend fun excluir(usuario: Usuario)
 
-    @Query("SELECT * FROM porteiro ORDER BY nome")
-    fun todos(): Flow<List<Porteiro>>
+    @Query("SELECT * FROM usuario ORDER BY nome")
+    fun todos(): Flow<List<Usuario>>
 
-    @Query("SELECT * FROM porteiro WHERE id = :id")
-    suspend fun buscar(id: Long): Porteiro?
+    @Query("SELECT * FROM usuario WHERE id = :id")
+    suspend fun buscar(id: Long): Usuario?
 
-    @Query("SELECT * FROM porteiro WHERE login = :login LIMIT 1")
-    suspend fun buscarPorLogin(login: String): Porteiro?
+    @Query("SELECT * FROM usuario WHERE login = :login LIMIT 1")
+    suspend fun buscarPorLogin(login: String): Usuario?
 
-    @Query("SELECT COUNT(*) FROM porteiro")
+    @Query("SELECT COUNT(*) FROM usuario")
     suspend fun quantidade(): Int
+
+    @Query("SELECT COUNT(*) FROM usuario WHERE perfil = 'ADMINISTRADOR'")
+    suspend fun quantidadeDeAdministradores(): Int
 }
 
 @Dao

@@ -7,9 +7,11 @@ Versão 1.0, com as respostas da entrevista.
 
 | Ator | Descrição |
 |---|---|
-| Porteiro | Trabalha na guarita. Entra com login e senha, consulta placas e registra entradas, saídas e ocorrências |
-| Administrador | Mantém os cadastros, as trocas temporárias e os porteiros; acompanha as ocorrências e o painel |
+| Porteiro | Trabalha na guarita. Consulta placas e registra entradas, saídas e ocorrências |
+| Administrador | Mantém os cadastros, as trocas temporárias e os usuários; acompanha as ocorrências e o painel |
 | Servidor/Professor | Registra trocas temporárias de veículo para o dia e acompanha os próprios registros |
+
+Os três atores entram no aplicativo com login e senha (UC13), e o perfil da conta decide o que o app abre.
 
 ## 2. Diagrama
 
@@ -30,7 +32,7 @@ flowchart LR
         UC05(UC05 Gerenciar servidores)
         UC06(UC06 Gerenciar veículos)
         UC07(UC07 Cadastrar troca temporária)
-        UC14(UC14 Gerenciar porteiros)
+        UC14(UC14 Gerenciar usuários)
         UC17(UC17 Consultar ocorrências)
         UC11(UC11 Consultar ocupação)
         UC12(UC12 Consultar movimento por turno)
@@ -39,6 +41,8 @@ flowchart LR
     end
 
     P --- UC13
+    A --- UC13
+    S --- UC13
     P --- UC01
     P --- UC02
     P --- UC03
@@ -74,8 +78,8 @@ flowchart LR
 | UC10 Acompanhar registros | Servidor | US10 | Vê as trocas que registrou e se ainda valem |
 | UC11 Consultar ocupação | Administrador | US11 | Vê quantos veículos estão no estacionamento agora |
 | UC12 Consultar movimento por turno | Administrador | US12 | Vê entradas e saídas por turno |
-| UC13 Entrar com login | Porteiro | US13 | Identifica-se com login e senha |
-| UC14 Gerenciar porteiros | Administrador | US14 | Cadastra, edita e exclui porteiros |
+| UC13 Entrar com login | Porteiro, Administrador e Servidor | US13 | Identifica-se com login e senha, e o app abre o perfil dele |
+| UC14 Gerenciar usuários | Administrador | US14 | Cadastra, edita e exclui usuários e define o perfil de cada um |
 | UC15 Liberar servidor | Porteiro | US15 | Cadastra temporariamente o servidor da placa não autorizada e libera a entrada |
 | UC16 Acionar o superior | Porteiro | US16 | Registra a ocorrência da placa não autorizada que não é de servidor |
 | UC17 Consultar ocorrências | Administrador | US17 | Vê as ocorrências registradas na portaria |
@@ -86,16 +90,14 @@ O caso de uso UC08 (aprovar solicitações) foi removido: a troca temporária va
 
 ### UC13 Entrar com login
 
-- **Ator:** Porteiro
+- **Ator:** Porteiro, Administrador ou Servidor
 - **Fluxo principal:**
-  1. O porteiro escolhe o perfil Porteiro.
-  2. O sistema pede o login e a senha.
-  3. O porteiro informa os dados e confirma.
-  4. O sistema confere a senha e abre a tela do porteiro, com o nome dele.
+  1. O usuário abre o aplicativo e vê a tela de login.
+  2. Informa o login e a senha e confirma.
+  3. O sistema confere a senha e abre a tela do perfil da conta: porteiro, administrador ou servidor.
 - **Fluxos alternativos:**
-  - 4a. Login ou senha incorretos: o sistema avisa e limpa a senha.
-- **Pós-condição:** todas as entradas e saídas seguintes levam o nome do porteiro.
-
+  - 3a. Login ou senha incorretos: o sistema avisa e limpa a senha.
+- **Pós-condição:** o usuário só vê o que o perfil dele permite. Para o porteiro, todas as entradas e saídas seguintes levam o nome dele.
 ### UC01 Consultar placa
 
 - **Ator:** Porteiro
@@ -141,7 +143,7 @@ O caso de uso UC08 (aprovar solicitações) foi removido: a troca temporária va
 
 - **Ator:** Servidor/Professor
 - **Fluxo principal:**
-  1. O servidor escolhe o próprio nome na lista.
+  1. O servidor entra com a sua conta.
   2. Informa placa, tipo, modelo, cor e motivo.
   3. O sistema valida o formulário e registra a troca, de agora até 23h59.
 - **Fluxos alternativos:**
@@ -168,6 +170,6 @@ O administrador escolhe o servidor e informa os mesmos dados do UC09. O resultad
 | RN5 | Só é possível registrar entrada de veículo autorizado e que não esteja dentro |
 | RN6 | Só é possível registrar saída de veículo com entrada em aberto |
 | RN7 | A placa é única entre os veículos cadastrados, e a matrícula é única entre os servidores |
-| RN8 | O porteiro só usa o aplicativo depois de entrar com login e senha |
+| RN8 | Todos entram com login e senha; o perfil da conta decide o que o aplicativo abre |
 | RN9 | Placa não autorizada de servidor: cadastro temporário e liberação pelo porteiro. De outra pessoa: ocorrência e superior acionado |
 | RN10 | Entradas, saídas e ocorrências com mais de 2 anos são apagadas |

@@ -3,6 +3,7 @@ package com.example.smartparkguarita.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
+import com.example.smartparkguarita.data.entity.Usuario
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,10 +19,10 @@ data class LoginUiState(
         get() = login.isNotBlank() && senha.isNotEmpty()
 }
 
-/** US13: o porteiro precisa se credenciar antes de usar o aplicativo. */
+/** US13: todos entram com login e senha, e o perfil da conta decide o que o aplicativo abre. */
 class LoginViewModel(
     private val repositorio: SmartParkRepository,
-    private val sessao: SessaoPorteiro
+    private val sessao: Sessao
 ) : ViewModel() {
 
     private val _estado = MutableStateFlow(LoginUiState())
@@ -35,15 +36,16 @@ class LoginViewModel(
         _estado.update { it.copy(senha = texto, erro = null) }
     }
 
-    fun entrar(aoConcluir: () -> Unit) {
+    fun entrar(aoConcluir: (Usuario) -> Unit) {
+        if (!_estado.value.podeEntrar) return
         viewModelScope.launch {
-            val porteiro = repositorio.entrar(_estado.value.login, _estado.value.senha)
-            if (porteiro == null) {
+            val usuario = repositorio.entrar(_estado.value.login, _estado.value.senha)
+            if (usuario == null) {
                 _estado.update { it.copy(senha = "", erro = "Login ou senha incorretos") }
             } else {
-                sessao.entrar(porteiro)
+                sessao.entrar(usuario)
                 _estado.value = LoginUiState()
-                aoConcluir()
+                aoConcluir(usuario)
             }
         }
     }

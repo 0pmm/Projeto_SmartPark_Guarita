@@ -4,10 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.smartparkguarita.data.SmartParkRepository
 import com.example.smartparkguarita.data.entity.Ocorrencia
-import com.example.smartparkguarita.data.entity.Porteiro
 import com.example.smartparkguarita.data.entity.Servidor
 import com.example.smartparkguarita.data.entity.TrocaTemporaria
+import com.example.smartparkguarita.data.entity.Usuario
 import com.example.smartparkguarita.data.entity.Veiculo
+import com.example.smartparkguarita.domain.Perfil
 import com.example.smartparkguarita.domain.ResultadoOperacao
 import com.example.smartparkguarita.domain.TipoVeiculo
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** US05 a US07, US14 e US17: cadastros, trocas temporárias, porteiros e ocorrências. */
+/** US05 a US07, US14 e US17: cadastros, trocas temporárias, usuários e ocorrências. */
 class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel() {
 
     val servidores: StateFlow<List<Servidor>> = repositorio.servidores()
@@ -29,7 +30,7 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
     val trocas: StateFlow<List<TrocaTemporaria>> = repositorio.trocas()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val porteiros: StateFlow<List<Porteiro>> = repositorio.porteiros()
+    val usuarios: StateFlow<List<Usuario>> = repositorio.usuarios()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val ocorrencias: StateFlow<List<Ocorrencia>> = repositorio.ocorrencias()
@@ -97,11 +98,10 @@ class AdminViewModel(private val repositorio: SmartParkRepository) : ViewModel()
         ResultadoOperacao.Sucesso("Troca temporária excluída")
     }
 
-    fun salvarPorteiro(id: Long, nome: String, login: String, senha: String, aoConcluir: () -> Unit) =
-        executar(aoConcluir) { repositorio.salvarPorteiro(id, nome, login, senha) }
+    fun salvarUsuario(
+        id: Long, nome: String, login: String, senha: String, perfil: Perfil, servidorId: Long?,
+        aoConcluir: () -> Unit
+    ) = executar(aoConcluir) { repositorio.salvarUsuario(id, nome, login, senha, perfil, servidorId) }
 
-    fun excluirPorteiro(porteiro: Porteiro) = executar {
-        repositorio.excluirPorteiro(porteiro)
-        ResultadoOperacao.Sucesso("Porteiro excluído")
-    }
+    fun excluirUsuario(usuario: Usuario) = executar { repositorio.excluirUsuario(usuario) }
 }

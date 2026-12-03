@@ -27,8 +27,8 @@ Este documento oficializa a abertura do projeto SmartPark Guarita (SPG), desenvo
 
 Desenvolver o SmartPark Guarita, um aplicativo Android para o tablet da portaria que substitui a planilha compartilhada e as credenciais físicas no controle do estacionamento do câmpus. O app reúne quatro perfis:
 
-- **Porteiro:** entra com login e senha, consulta a placa, registra a entrada e a saída do veículo, libera o servidor não cadastrado ou aciona o superior.
-- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e porteiros, e acompanha as ocorrências.
+- **Porteiro:** consulta a placa, registra a entrada e a saída do veículo, libera o servidor não cadastrado ou aciona o superior.
+- **Administrador:** cadastra servidores, veículos (carros e motos), trocas temporárias e usuários, e acompanha as ocorrências.
 - **Servidor/Professor:** registra a troca temporária quando vier com outro veículo no dia. A troca vale direto.
 - **Painel:** mostra a ocupação do estacionamento por turno.
 
@@ -48,7 +48,7 @@ Institutos Federais, administração do câmpus, responsável pela portaria e pe
 - A portaria dispõe de um tablet Android para uso exclusivo do aplicativo.
 - O Product Owner respondeu à entrevista por e-mail; o que não foi perguntado está registrado como suposição da equipe na Ata de Reunião.
 - Os turnos (manhã, tarde e noite) e seus horários não foram perguntados ao cliente; a equipe adota horários provisórios.
-- O servidor usa o aplicativo no mesmo tablet da portaria, escolhendo o seu nome (suposição da equipe).
+- O servidor usa o aplicativo no mesmo tablet da portaria, entrando com a sua conta (suposição da equipe).
 - A carga inicial de servidores e veículos é feita pelo perfil Administrador; nos testes e na demonstração serão usados apenas dados fictícios.
 - Todos os integrantes têm acesso ao Android Studio e ao Moodle durante o projeto.
 
@@ -58,7 +58,7 @@ Institutos Federais, administração do câmpus, responsável pela portaria e pe
 - Tecnologia obrigatória: Android Studio, Kotlin, Jetpack Compose e persistência de dados (Room).
 - Equipe de cinco integrantes com dedicação parcial e sem orçamento: apenas ferramentas gratuitas.
 - Processo SpinOff, com os documentos feitos a partir dos modelos do site.
-- O porteiro precisa se credenciar para usar o aplicativo (exigência do cliente).
+- Todos entram no aplicativo com login e senha: o porteiro, por exigência do cliente, e os demais por decisão da equipe.
 - A troca temporária vale só para o dia e soma-se ao veículo cadastrado.
 - O histórico de entradas e saídas é guardado por 2 anos.
 - Motos entram no controle, e os dados cadastrados são os mínimos necessários.
@@ -73,9 +73,10 @@ O aplicativo trata dados pessoais (nome do servidor, placa e dados do veículo, 
 
 **Funcionalidades (confirmadas na entrevista):**
 
-- **Porteiro:** login com senha; busca por placa com resultado imediato (autorizado, não autorizado ou troca temporária válida); registro de entrada e saída com data, hora e o nome do porteiro; lista de veículos presentes; liberação do servidor não cadastrado, com cadastro temporário; ocorrência e aviso ao superior quando a placa não é de servidor.
-- **Administrador:** cadastro, edição e exclusão de servidores, veículos (carros e motos) e porteiros, com validação de formulários; cadastro de trocas temporárias para o dia; consulta das ocorrências e do painel.
+- **Porteiro:** busca por placa com resultado imediato (autorizado, não autorizado ou troca temporária válida); registro de entrada e saída com data, hora e o nome do porteiro; lista de veículos presentes; liberação do servidor não cadastrado, com cadastro temporário; ocorrência e aviso ao superior quando a placa não é de servidor.
+- **Administrador:** cadastro, edição e exclusão de servidores, veículos (carros e motos) e usuários, com validação de formulários; cadastro de trocas temporárias para o dia; consulta das ocorrências e do painel.
 - **Servidor/Professor:** registro de troca temporária informando placa, tipo, modelo, cor e motivo, que vale direto até 23h59 do dia; acompanhamento dos registros (ativa ou expirada).
+- **Todos os perfis:** login com senha; o aplicativo abre só o que o perfil da conta permite.
 - **Painel:** ocupação atual e entradas e saídas por turno.
 
 **Arquitetura candidata:** aplicativo Android nativo em Kotlin com interface em Jetpack Compose, organizado em camadas (telas, ViewModel e repositório) e persistência local com Room (SQLite) no próprio tablet. O perfil é escolhido na entrada do app. Detalhes em `Modelo_Arquitetura.md`.

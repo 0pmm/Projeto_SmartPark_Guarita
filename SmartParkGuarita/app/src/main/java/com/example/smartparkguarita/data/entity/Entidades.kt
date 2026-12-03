@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.smartparkguarita.domain.Perfil
 import com.example.smartparkguarita.domain.TipoVeiculo
 
 @Entity(tableName = "servidor", indices = [Index(value = ["matricula"], unique = true)])
@@ -73,13 +74,28 @@ data class RegistroAcesso(
     val porteiro: String
 )
 
-@Entity(tableName = "porteiro", indices = [Index(value = ["login"], unique = true)])
-data class Porteiro(
+/** Quem entra no aplicativo. O perfil decide o que ele vê: porteiro, administrador ou servidor. */
+@Entity(
+    tableName = "usuario",
+    foreignKeys = [
+        ForeignKey(
+            entity = Servidor::class,
+            parentColumns = ["id"],
+            childColumns = ["servidorId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [Index(value = ["login"], unique = true), Index(value = ["servidorId"])]
+)
+data class Usuario(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val nome: String,
     val login: String,
     val sal: String,
-    val senhaHash: String
+    val senhaHash: String,
+    val perfil: Perfil,
+    /** Só o perfil Servidor tem: o cadastro de servidor a que a conta pertence. */
+    val servidorId: Long? = null
 )
 
 /** Veículo não autorizado que não era de servidor: o porteiro aciona o superior e a ocorrência fica registrada. */

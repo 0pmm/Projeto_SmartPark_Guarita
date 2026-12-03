@@ -22,8 +22,8 @@ Quando algo mudar, atualize este arquivo e a planilha.
 | US05 | Construção | US05 - Gerenciar servidores | Administrador | Alta | Sprint 2 | Feito |
 | US06 | Construção | US06 - Gerenciar veículos (carros e motos) | Administrador | Alta | Sprint 2 | Feito |
 | US07 | Construção | US07 - Cadastrar troca temporária | Administrador | Alta | Sprint 3 | Feito |
-| US13 | Construção | US13 - Entrar no aplicativo com login | Porteiro | Alta | Sprint 3 | Feito |
-| US14 | Construção | US14 - Gerenciar porteiros | Administrador | Alta | Sprint 3 | Feito |
+| US13 | Construção | US13 - Entrar no aplicativo com login | Todos | Alta | Sprint 3 | Feito |
+| US14 | Construção | US14 - Gerenciar usuários | Administrador | Alta | Sprint 3 | Feito |
 | US15 | Construção | US15 - Liberar servidor não cadastrado | Porteiro | Alta | Sprint 3 | Feito |
 | US04 | Construção | US04 - Ver veículos presentes | Porteiro | Média | Sprint 3 | Feito |
 | US09 | Construção | US09 - Registrar troca temporária | Servidor | Média | Sprint 3 | Feito |
